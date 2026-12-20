@@ -41,7 +41,19 @@ html,body{margin:0;height:100%;background:#5aa84e;overflow:hidden;overscroll-beh
 #touch .col{flex-direction:column;align-items:center}
 #game.tilt #touch .arr,#game:not(.tilt) #touch .tl,#game.tilt #touch .nt{display:none}
 #game.tilt #touch .gas{width:120px;height:120px;font-size:24px}
-#game.tilt #touch .tl{width:84px;height:84px}
+#game.tilt #touch .tl{width:90px;height:90px}
+#touch .gas{position:relative;overflow:visible}
+#touch .gas::before{content:'↑ нитро';position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font:600 13px Rubik,sans-serif;color:#fff;background:rgba(62,198,255,.75);border-radius:10px;padding:3px 10px}
+#touch .gas.nitro{background:rgba(62,198,255,.9);color:#111;transform:translateY(-14px)}
+#touch .gas.nitro::before{content:'НИТРО!';background:#ffd23f;color:#111}
+#rotate{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:6px;background:#1b1c23;text-align:center;padding:24px}
+#rotate p{margin:14px 0 0;font:24px/1.2 'Russo One',sans-serif;color:#ffd23f}
+#rotate small{font-size:15px;opacity:.75}
+#rotate .phone{width:58px;height:100px;border:5px solid #fff;border-radius:14px;position:relative;animation:turn 2s ease-in-out infinite}
+#rotate .phone::after{content:'';position:absolute;left:50%;bottom:6px;width:14px;height:4px;margin-left:-7px;border-radius:2px;background:#fff}
+@keyframes turn{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){#rotate .phone{animation:none;transform:rotate(-90deg)}}
+@media(max-height:500px){.chip{padding:3px 9px;border-radius:10px}.chip small{font-size:11px}.chip b{font-size:16px}#pos b{font-size:22px}#nbar{width:70px;height:6px}#mute{min-height:36px;font-size:12px}}
 #tiltbox{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#262832;font-size:15px}
 #tiltbox p{margin:0 0 8px}
 #tiltbox label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
@@ -90,9 +102,10 @@ tr.me td{background:#ffffff0d;font-weight:800}
   <div id="count"></div>
   <div id="tiltmsg" hidden></div>
   <div id="touch" hidden>
-    <div><button data-k="left" class="arr" type="button" aria-label="Влево">◀</button><button data-k="right" class="arr" type="button" aria-label="Вправо">▶</button><button data-k="brake" class="tl" type="button">Стоп</button><button data-k="nitro" class="nit tl" type="button">Нитро</button></div>
-    <div><button data-k="brake" class="nt" type="button">Стоп</button><div class="col"><button data-k="nitro" class="nit nt" type="button">Нитро</button><button data-k="gas" class="gas" type="button">Газ</button></div></div>
+    <div><button data-k="left" class="arr" type="button" aria-label="Влево">◀</button><button data-k="right" class="arr" type="button" aria-label="Вправо">▶</button><button data-k="brake" class="tl" type="button">Стоп</button></div>
+    <div><button data-k="brake" class="nt" type="button">Стоп</button><button data-k="gas" class="gas" id="gas" type="button">Газ</button></div>
   </div>
+  <div id="rotate" hidden><div class="phone"></div><p>Поверни телефон горизонтально</p><small>Игра ждёт и стоит на паузе</small></div>
 
   <section class="ov" id="menu">
     <div class="panel">
@@ -103,7 +116,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
         <div id="tiltbox" hidden>
-          <p>Держи телефон горизонтально, как руль. Наклон влево и вправо поворачивает машинку, большая кнопка справа — газ, слева — тормоз и нитро.</p>
+          <p>Держи телефон горизонтально, как руль: наклон влево и вправо поворачивает машинку. Большая кнопка справа — газ, потяни её пальцем вверх — включится нитро. Слева — тормоз.</p>
           <label><input type="checkbox" id="inv"> Руль наоборот</label>
         </div>
         <p class="keys"><kbd>↑</kbd> газ <kbd>↓</kbd> тормоз <kbd>←</kbd><kbd>→</kbd> перестроиться <kbd>Пробел</kbd> нитро <kbd>M</kbd> звук.</p>
@@ -505,10 +518,17 @@ $('go').addEventListener('click',startRace);
 $('again').addEventListener('click',startRace);
 $('tomenu').addEventListener('click',toMenu);
 for(const b of document.querySelectorAll('#touch button')){
-  const k=b.dataset.k,on=e=>{e.preventDefault();TC[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{TC[k]=0;b.classList.remove('on')};
+  const k=b.dataset.k,gas=k==='gas';let y0=0;
+  const on=e=>{e.preventDefault();TC[k]=1;y0=e.clientY;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{TC[k]=0;b.classList.remove('on');if(gas){TC.nitro=0;b.classList.remove('nitro')}};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
+  if(gas)b.addEventListener('pointermove',e=>{if(!TC.gas)return;const up=y0-e.clientY;
+    if(up>35&&!TC.nitro){TC.nitro=1;b.classList.add('nitro')}else if(up<20&&TC.nitro){TC.nitro=0;b.classList.remove('nitro')}});
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
+let portrait=false;
+const checkRot=()=>{portrait=isTouch&&innerHeight>innerWidth;$('rotate').hidden=!portrait;if(portrait)for(const k in TC)TC[k]=0};
+addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,200));checkRot();
 const showTouch=()=>{$('touch').hidden=false;$('tiltbox').hidden=false};
 if(isTouch)showTouch();
 $('inv').checked=inv;
@@ -517,7 +537,7 @@ addEventListener('touchstart',showTouch,{once:true,passive:true});
 
 let last=0,resT=0;
 function loop(t){
-  const dt=Math.min(0.05,(t-last)/1000||0);last=t;clock+=dt;
+  const dt=portrait?0:Math.min(0.05,(t-last)/1000||0);last=t;clock+=dt;
   if(state==='count'){
     countT-=dt;const n=Math.ceil(countT);
     if(n!==lastC&&n>0){lastC=n;$('count').textContent=n;beep(440,0.18)}
