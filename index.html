@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#5aa84e;overflow:hidden;overscroll-behavior:none;font:16px/1.45 Rubik,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
-#game{position:fixed;inset:0}
+#game{position:fixed;top:0;left:0;width:100vw;height:100vh;transform-origin:0 0;overflow:hidden}
 #c{display:block;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px 10px max(10px,env(safe-area-inset-left));padding-right:calc(var(--mr,200px) + env(safe-area-inset-right));pointer-events:none;align-items:flex-start}
 #game.menu #hud,#game.menu #touch,#game.menu #map{display:none!important}
@@ -46,13 +46,6 @@ html,body{margin:0;height:100%;background:#5aa84e;overflow:hidden;overscroll-beh
 #touch .gas::before{content:'↑ нитро';position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font:600 13px Rubik,sans-serif;color:#fff;background:rgba(62,198,255,.75);border-radius:10px;padding:3px 10px}
 #touch .gas.nitro{background:rgba(62,198,255,.9);color:#111;transform:translateY(-14px)}
 #touch .gas.nitro::before{content:'НИТРО!';background:#ffd23f;color:#111}
-#rotate{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:6px;background:#1b1c23;text-align:center;padding:24px}
-#rotate p{margin:14px 0 0;font:24px/1.2 'Russo One',sans-serif;color:#ffd23f}
-#rotate small{font-size:15px;opacity:.75}
-#rotate .phone{width:58px;height:100px;border:5px solid #fff;border-radius:14px;position:relative;animation:turn 2s ease-in-out infinite}
-#rotate .phone::after{content:'';position:absolute;left:50%;bottom:6px;width:14px;height:4px;margin-left:-7px;border-radius:2px;background:#fff}
-@keyframes turn{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-@media(prefers-reduced-motion:reduce){#rotate .phone{animation:none;transform:rotate(-90deg)}}
 @media(max-height:500px){.chip{padding:3px 9px;border-radius:10px}.chip small{font-size:11px}.chip b{font-size:16px}#pos b{font-size:22px}#nbar{width:70px;height:6px}#mute{min-height:36px;font-size:12px}}
 #tiltbox{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#262832;font-size:15px}
 #tiltbox p{margin:0 0 8px}
@@ -105,7 +98,6 @@ tr.me td{background:#ffffff0d;font-weight:800}
     <div><button data-k="left" class="arr" type="button" aria-label="Влево">◀</button><button data-k="right" class="arr" type="button" aria-label="Вправо">▶</button><button data-k="brake" class="tl" type="button">Стоп</button></div>
     <div><button data-k="brake" class="nt" type="button">Стоп</button><button data-k="gas" class="gas" id="gas" type="button">Газ</button></div>
   </div>
-  <div id="rotate" hidden><div class="phone"></div><p>Поверни телефон горизонтально</p><small>Игра ждёт и стоит на паузе</small></div>
 
   <section class="ov" id="menu">
     <div class="panel">
@@ -116,7 +108,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
         <div id="tiltbox" hidden>
-          <p>Держи телефон горизонтально, как руль: наклон влево и вправо поворачивает машинку. Большая кнопка справа — газ, потяни её пальцем вверх — включится нитро. Слева — тормоз.</p>
+          <p>Держи телефон как удобно — игра сама повернётся. Наклон влево и вправо, как рулём, поворачивает машинку. Большая кнопка справа — газ, потяни её пальцем вверх — включится нитро. Слева — тормоз.</p>
           <label><input type="checkbox" id="inv"> Руль наоборот</label>
         </div>
         <p class="keys"><kbd>↑</kbd> газ <kbd>↓</kbd> тормоз <kbd>←</kbd><kbd>→</kbd> перестроиться <kbd>Пробел</kbd> нитро <kbd>M</kbd> звук.</p>
@@ -165,7 +157,7 @@ const RIV=[['Гром','#2f6fe4',3],['Бублик','#ffc21a',8],['Шуруп','
 const PICK=[['Искра','#e8292e',7],['Волна','#22b8e6',2],['Лайм','#9bd630',4],['Фламинго','#ff5fa8',6]];
 const SKILL=[0.99,0.97,0.95,0.93,0.91];
 const GRID=[[-2,34],[2,34],[0,26],[-2,18],[2,18]];
-const mk=(name,col,num,ai,skill)=>({name,col,num,ai,skill,x:0,z:0,sp:0,lt:0,cool:0,nitro:1,boost:0,nt:0,fin:0,mul:1,steer:0,off:false,br:0});
+const mk=(name,col,num,ai,skill)=>({name,col,num,ai,skill,x:0,z:0,sp:0,lt:0,cool:0,nitro:1,boost:0,nt:0,fin:0,mul:1,steer:0,off:false,br:0,kx:0,rot:0,spin:0,hit:0});
 let choice=0,best=0,cars=[],me=null,state='menu',raceT=0,countT=0,lastC=0,msgT=0,clock=0;
 const rank=()=>cars.slice().sort((a,b)=>a.fin&&b.fin?a.fin-b.fin:a.fin?-1:b.fin?1:b.z-a.z);
 
@@ -180,13 +172,18 @@ function reset(demo){
 
 const K={},TC={};
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-let tiltOn=false,tiltRaw=0,tiltAsked=false,inv=false,lock=null;
+let tiltOn=false,tiltRaw=0,tiltAsked=false,inv=false,lock=null,ROT=0,curRot=0;
 try{inv=localStorage.getItem('iskra-race-inv')==='1'}catch(e){}
 function onTilt(e){
   if(e.beta==null||e.gamma==null)return;
   if(!tiltOn){tiltOn=true;game.classList.add('tilt');$('tiltmsg').hidden=true}
   const b=e.beta*Math.PI/180,gm=e.gamma*Math.PI/180,dx=Math.cos(b)*Math.sin(gm),dy=-Math.sin(b);
-  const th=((screen.orientation&&screen.orientation.angle)??window.orientation??0)*Math.PI/180;
+  if(innerHeight>innerWidth&&Math.max(Math.abs(dx),Math.abs(dy))>0.45){
+    let r=ROT;
+    if(Math.abs(dx)>Math.abs(dy)+0.2)r=dx<0?90:-90;else if(Math.abs(dy)>Math.abs(dx)+0.2)r=0;
+    if(r!==ROT){ROT=r;resize()}
+  }
+  const th=(((screen.orientation&&screen.orientation.angle)??window.orientation??0)+curRot)*Math.PI/180;
   tiltRaw=(dx*Math.cos(th)-dy*Math.sin(th))*(inv?-1:1);
 }
 function askTilt(){
@@ -211,7 +208,7 @@ function nitroTick(c,use,dt){
 function aiDrive(c,dt){
   if(c.nt>0)c.nt-=dt;else if(!c.fin&&c.nitro>0.7&&Math.random()<dt*0.12)c.nt=1.4;
   nitroTick(c,c.nt>0,dt);
-  const top=c.fin?32:TOP*c.skill*c.mul*(c.boost>0?1.3:1);
+  const top=(c.fin?32:TOP*c.skill*c.mul*(c.boost>0?1.3:1))*(Math.abs(c.x)>R+0.3?0.5:1);
   let blk=null;
   for(const o of cars){if(o===c)continue;const dz=o.z-c.z;if(dz>0&&dz<10+c.sp*0.25&&Math.abs(o.x-c.x)<1.7&&(!blk||dz<blk.z-c.z))blk=o}
   let tgt=top;
@@ -226,6 +223,7 @@ function aiDrive(c,dt){
   c.br=c.sp>tgt+2?1:0;
   if(c.sp<tgt)c.sp=Math.min(tgt,c.sp+(c.boost>0?28:19)*dt);else c.sp=Math.max(tgt,c.sp-30*dt);
   const dx=c.lt-c.x;c.x+=Math.max(-3.2*dt,Math.min(3.2*dt,dx));c.steer=Math.max(-1,Math.min(1,dx));
+  knock(c,dt);c.x=Math.max(-R-4,Math.min(R+4,c.x));
   c.z+=c.sp*dt;
 }
 
@@ -241,10 +239,15 @@ function playerDrive(c,dt){
   c.sp=Math.max(0,c.sp);c.br=k.b;
   c.steer+=(k.s-c.steer)*Math.min(1,dt*8);
   if(c.sp>0.5)c.x+=c.steer*(2.5+c.sp*0.055)*dt;
-  c.x=Math.max(-R-3,Math.min(R+3,c.x));
+  knock(c,dt);c.x=Math.max(-R-4,Math.min(R+4,c.x));
   c.z+=c.sp*dt;
 }
 
+function knock(c,dt){
+  if(c.kx){c.x+=c.kx*dt;c.kx*=Math.exp(-2.5*dt);if(Math.abs(c.kx)<0.05)c.kx=0}
+  c.rot+=c.spin*dt;c.spin*=Math.exp(-4*dt);c.rot*=Math.exp(-3*dt);
+  if(c.hit>0)c.hit-=dt;
+}
 let bumpT=-9;
 function collide(){
   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
@@ -252,7 +255,14 @@ function collide(){
     if(Math.abs(dx)>=1.5||Math.abs(dz)>=3.4)continue;
     if(Math.abs(dz)>2.2){
       const f=dz>0?b:a,bk=dz>0?a:b;bk.z=f.z-3.4;
-      if(bk.sp>f.sp){const v=(bk.sp+f.sp)/2;f.sp=v+3;bk.sp=Math.max(0,v-6)}
+      const rel=bk.sp-f.sp;
+      if(rel>0){const v=(bk.sp+f.sp)/2;f.sp=v+3;bk.sp=Math.max(0,v-6);
+        if(rel>3&&f.hit<=0){
+          const d=Math.abs(f.x-bk.x)>0.2?Math.sign(f.x-bk.x):(Math.random()<0.5?-1:1);
+          f.kx=d*(7+Math.min(10,rel*0.5));f.spin=d*(3+Math.random()*2);f.hit=0.8;
+          if(f.ai){const tl=f.lt+d*2;if(Math.abs(tl)<=2)f.lt=tl;f.cool=1.5}
+          if(f.me||bk.me)beep(150,0.3,'sawtooth',0.09);
+        }}
     }else{
       const p=(1.5-Math.abs(dx))/2*(dx<0?-1:1);a.x-=p;b.x+=p;a.sp*=0.985;b.sp*=0.985;
     }
@@ -326,11 +336,14 @@ function drawObj(o,sx,sy,s){
 
 let Wd=0,Ht=0,dpr=1,MS=180,F=600,HOR=300;const cam={x:0,z:0};
 function resize(){
-  dpr=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;
+  const vw=innerWidth,vh=innerHeight,rot=vh>vw?ROT:0;curRot=rot;
+  game.style.width=(rot?vh:vw)+'px';game.style.height=(rot?vw:vh)+'px';
+  game.style.transform=rot===90?`translateX(${vw}px) rotate(90deg)`:rot===-90?`translateY(${vh}px) rotate(-90deg)`:'';
+  dpr=Math.min(2,devicePixelRatio||1);Wd=rot?vh:vw;Ht=rot?vw:vh;cv.width=Wd*dpr;cv.height=Ht*dpr;
   MS=Wd<600?120:180;mp.width=MS*dpr;mp.height=44*dpr;mp.style.width=MS+'px';mp.style.height='44px';
   game.style.setProperty('--mr',(MS+20)+'px');
 }
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));
 
 function quad(cf,hf,yf,cn,hn,yn,col){g.fillStyle=col;g.beginPath();g.moveTo(cf-hf,yf);g.lineTo(cf+hf,yf);g.lineTo(cn+hn,yn);g.lineTo(cn-hn,yn);g.closePath();g.fill()}
 
@@ -348,7 +361,7 @@ function sky(){
 
 function render(){
   g.setTransform(dpr,0,0,dpr,0,0);
-  const shake=me.off&&me.sp>5?(Math.random()-0.5)*5:0;
+  const shake=(me.off&&me.sp>5?(Math.random()-0.5)*5:0)+(me.hit>0?(Math.random()-0.5)*14*me.hit:0);
   HOR=Ht*0.44+shake;F=Math.max(Wd*0.55,Ht*0.65)*(1-0.1*Math.min(1,me.sp/94));
   sky();
   g.fillStyle='#5aa84e';g.fillRect(0,HOR,Wd,Ht-HOR);
@@ -379,7 +392,10 @@ function render(){
   for(const o of items){
     const s=F/(o.z-zc),sx=cx+(o.x-cam.x)*s,sy=HOR+CAMH*s;
     if(o.t)drawObj(o,sx,sy,s);
-    else{carBack(g,sx,sy,1.7*s,o);
+    else{
+      if(o.rot){g.save();g.translate(sx,sy);g.rotate(o.rot*0.4);carBack(g,0,0,1.7*s,o);g.restore()}else carBack(g,sx,sy,1.7*s,o);
+      if(o.hit>0&&s>3){const fs=Math.max(16,Math.min(64,s*0.9))*(1+0.4*o.hit);g.font=`${Math.round(fs)}px "Russo One",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+        g.lineWidth=fs*0.18;g.strokeStyle='#111';g.fillStyle='#ffd23f';const ty=sy-1.7*s*0.95-fs*0.3;g.strokeText('БАМ!',sx,ty);g.fillText('БАМ!',sx,ty)}
       if(s>14){const lbl=o.name;g.font='600 13px Rubik,sans-serif';const w=g.measureText(lbl).width+14,ty=sy-1.7*s*0.7-16;
         g.fillStyle='rgba(18,18,24,.75)';rrect(sx-w/2,ty-10,w,20,10);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(lbl,sx,ty+1)}}
   }
@@ -518,17 +534,14 @@ $('go').addEventListener('click',startRace);
 $('again').addEventListener('click',startRace);
 $('tomenu').addEventListener('click',toMenu);
 for(const b of document.querySelectorAll('#touch button')){
-  const k=b.dataset.k,gas=k==='gas';let y0=0;
-  const on=e=>{e.preventDefault();TC[k]=1;y0=e.clientY;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const k=b.dataset.k,gas=k==='gas';let y0=0,x0=0;
+  const on=e=>{e.preventDefault();TC[k]=1;y0=e.clientY;x0=e.clientX;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=()=>{TC[k]=0;b.classList.remove('on');if(gas){TC.nitro=0;b.classList.remove('nitro')}};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
-  if(gas)b.addEventListener('pointermove',e=>{if(!TC.gas)return;const up=y0-e.clientY;
+  if(gas)b.addEventListener('pointermove',e=>{if(!TC.gas)return;const up=curRot===90?e.clientX-x0:curRot===-90?x0-e.clientX:y0-e.clientY;
     if(up>35&&!TC.nitro){TC.nitro=1;b.classList.add('nitro')}else if(up<20&&TC.nitro){TC.nitro=0;b.classList.remove('nitro')}});
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-let portrait=false;
-const checkRot=()=>{portrait=isTouch&&innerHeight>innerWidth;$('rotate').hidden=!portrait;if(portrait)for(const k in TC)TC[k]=0};
-addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,200));checkRot();
 const showTouch=()=>{$('touch').hidden=false;$('tiltbox').hidden=false};
 if(isTouch)showTouch();
 $('inv').checked=inv;
@@ -537,7 +550,7 @@ addEventListener('touchstart',showTouch,{once:true,passive:true});
 
 let last=0,resT=0;
 function loop(t){
-  const dt=portrait?0:Math.min(0.05,(t-last)/1000||0);last=t;clock+=dt;
+  const dt=Math.min(0.05,(t-last)/1000||0);last=t;clock+=dt;
   if(state==='count'){
     countT-=dt;const n=Math.ceil(countT);
     if(n!==lastC&&n>0){lastC=n;$('count').textContent=n;beep(440,0.18)}
