@@ -245,6 +245,8 @@ function playerDrive(c,dt){
   c.sp=Math.max(0,c.sp);c.br=k.b;
   c.steer+=(k.s-c.steer)*Math.min(1,dt*8);
   if(c.sp>0.5)c.x+=c.steer*(2.5+c.sp*0.055)*dt;
+  if(Math.abs(k.s)<0.15&&c.sp>0.5){const t=LN.reduce((m,l)=>Math.abs(l-c.x)<Math.abs(m-c.x)?l:m,0),v=(c.off?4.5:2.2)*dt;c.x+=Math.max(-v,Math.min(v,t-c.x))}
+  c.kx=0;c.spin=0;
   knock(c,dt);c.x=Math.max(-R-4,Math.min(R+4,c.x));
   c.z+=c.sp*dt;
 }
@@ -263,14 +265,15 @@ function collide(){
       const f=dz>0?b:a,bk=dz>0?a:b;bk.z=f.z-3.4;
       const rel=bk.sp-f.sp;
       if(rel>0){const v=(bk.sp+f.sp)/2;f.sp=v+3;bk.sp=Math.max(0,v-6);
-        if(rel>3&&f.hit<=0){
-          const d=Math.abs(f.x-bk.x)>0.2?Math.sign(f.x-bk.x):(Math.random()<0.5?-1:1);
-          f.kx=d*(7+Math.min(10,rel*0.5));f.spin=d*(3+Math.random()*2);f.hit=0.8;
-          if(f.ai){const tl=f.lt+d*2;if(Math.abs(tl)<=2)f.lt=tl;f.cool=1.5}
+        const hit=f.me&&!me.ai?bk:f,oth=hit===f?bk:f;
+        if(rel>3&&hit.hit<=0){
+          const d=Math.abs(hit.x-oth.x)>0.2?Math.sign(hit.x-oth.x):(Math.random()<0.5?-1:1);
+          hit.kx=d*(7+Math.min(10,rel*0.5));hit.spin=d*(3+Math.random()*2);hit.hit=0.8;
+          if(hit.ai){const tl=hit.lt+d*2;if(Math.abs(tl)<=2)hit.lt=tl;hit.cool=1.5}
           if(f.me||bk.me)beep(150,0.3,'sawtooth',0.09);
         }}
     }else{
-      const p=(1.5-Math.abs(dx))/2*(dx<0?-1:1);a.x-=p;b.x+=p;a.sp*=0.985;b.sp*=0.985;
+      const p=(1.5-Math.abs(dx))/2*(dx<0?-1:1),pm=!me.ai&&(a.me||b.me);a.x-=pm?(a.me?0:2*p):p;b.x+=pm?(b.me?0:2*p):p;if(!a.me||me.ai)a.sp*=0.985;if(!b.me||me.ai)b.sp*=0.985;
     }
     if(a.me||b.me)bump();
   }
