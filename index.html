@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Искра">
 <meta name="theme-color" content="#e8292e">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="Аркадная гонка из кабины водителя: красная машинка Искра мчится по прямой трёхполосной трассе и обгоняет сорок машинок-соперников. Машинка сама держит средний ряд и таранит соперников, игрок жмёт газ кнопкой, включает нитро и проезжает шесть километров до финишной арки, стартуя последним из сорока одной машины. Похоже на классические псевдо-3D гонки с капотом, рулём, зеркалом заднего вида и таблицей результатов.">
+<meta name="claude:search" content="Аркадная гонка из кабины водителя: красная машинка Искра мчится по прямой трёхполосной трассе и обгоняет сорок машинок-соперников. Машинка едет сама без управления: держит средний ряд, включает нитро и таранит соперников и проезжает шесть километров до финишной арки, стартуя последним из сорока одной машины. Похоже на классические псевдо-3D гонки с капотом, рулём, зеркалом заднего вида и таблицей результатов.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:#5aa84e;overflow:hidden;overscroll-beh
 #game{position:fixed;top:0;left:0;width:100vw;height:100vh;transform-origin:0 0;overflow:hidden}
 #c{display:block;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px 10px max(10px,env(safe-area-inset-left));padding-right:calc(var(--mr,200px) + env(safe-area-inset-right));pointer-events:none;align-items:flex-start}
-#game.menu #hud,#game.menu #touch,#game.menu #map{display:none!important}
+#game.menu #hud,#game.menu #map{display:none!important}
 .chip{background:rgba(18,18,24,.8);border-radius:12px;padding:6px 12px}
 .chip small{display:block;font-size:13px;opacity:.75}
 .chip b{display:block;font:22px/1.15 'Russo One',sans-serif}
@@ -32,21 +32,7 @@ html,body{margin:0;height:100%;background:#5aa84e;overflow:hidden;overscroll-beh
 #mute{pointer-events:auto;font:600 14px Rubik,sans-serif;color:#fff;border:0;min-height:44px;cursor:pointer}
 #map{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));pointer-events:none}
 #count{position:absolute;left:0;right:0;top:26%;text-align:center;font:clamp(64px,16vw,140px)/1 'Russo One',sans-serif;color:var(--y);text-shadow:0 6px 0 #000a;pointer-events:none}
-#touch{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none}
-#touch div{display:flex;gap:12px;align-items:flex-end}
-#touch button{pointer-events:auto;touch-action:none;width:74px;height:74px;border-radius:50%;border:3px solid #fff6;background:rgba(18,18,24,.55);color:#fff;font:20px 'Russo One',sans-serif}
-#touch button.on{background:rgba(255,210,63,.75);color:#111}
-#touch .gas{width:88px;height:88px;background:rgba(232,41,46,.7)}
-#touch .nit{width:60px;height:60px;font-size:13px;background:rgba(62,198,255,.6)}
-#touch .col{flex-direction:column;align-items:center}
-#touch .gas{width:120px;height:120px;font-size:24px}
-#touch .stop{width:90px;height:90px}
-#touch .gas{position:relative;overflow:visible}
-#touch .gas::before{content:'↑ нитро';position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font:600 13px Rubik,sans-serif;color:#fff;background:rgba(62,198,255,.75);border-radius:10px;padding:3px 10px}
-#touch .gas.nitro{background:rgba(62,198,255,.9);color:#111;transform:translateY(-14px)}
-#touch .gas.nitro::before{content:'НИТРО!';background:#ffd23f;color:#111}
 @media(max-height:500px){.chip{padding:3px 9px;border-radius:10px}.chip small{font-size:11px}.chip b{font-size:16px}#pos b{font-size:22px}#nbar{width:70px;height:6px}#mute{min-height:36px;font-size:12px}}
-#note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#262832;font-size:15px}
 @media(max-height:500px){.top{padding:12px 20px 10px}.top h1{font-size:34px}.top h2{font-size:28px}.top p{font-size:15px}.body{padding:12px 18px 16px}#pick{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));margin-bottom:10px}.keys{display:none}.go{min-height:50px}.ov{place-items:start center}}
 .ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(12,13,18,.45);touch-action:pan-y}
 .panel{width:100%;max-width:580px;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px #0008}
@@ -89,10 +75,6 @@ tr.me td{background:#ffffff0d;font-weight:800}
   </div>
   <canvas id="map"></canvas>
   <div id="count"></div>
-  <div id="touch" hidden>
-    <div><button data-k="brake" class="stop" type="button">Стоп</button></div>
-    <div><button data-k="gas" class="gas" id="gas" type="button">Газ</button></div>
-  </div>
 
   <section class="ov" id="menu">
     <div class="panel">
@@ -102,8 +84,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <h3>Выбери машинку</h3>
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
-        <p id="note" hidden>Машинка сама едет по среднему ряду. Держи «Газ» справа, потяни его пальцем вверх — включится нитро. Слева — «Стоп». Врезайся в соперников — они отлетают в стороны!</p>
-        <p class="keys"><kbd>↑</kbd> газ <kbd>↓</kbd> тормоз <kbd>Пробел</kbd> нитро <kbd>M</kbd> звук.</p>
+        <p class="keys">Управлять не нужно: машинка сама едет по середине, сама включает нитро и таранит соперников. Смотри, кто придёт первым! <kbd>M</kbd> — звук.</p>
         <p id="best" hidden></p>
       </div>
     </div>
@@ -167,12 +148,11 @@ function reset(demo){
   raceT=0;
 }
 
-const K={},TC={};
-const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 let lock=null;
 async function keepAwake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state!=='menu')keepAwake()});
-const keysInput=()=>({t:K.up||TC.gas?1:0,b:K.down||TC.brake?1:0,s:0,n:K.nitro||TC.nitro?1:0});
+let autoN=false;
+const keysInput=()=>{if(me.nitro>=0.99)autoN=true;else if(me.nitro<0.05)autoN=false;return{t:1,b:0,s:0,n:autoN?1:0}};
 
 function nitroTick(c,use,dt){
   if(use&&c.nitro>0.02){c.boost=0.15;c.nitro=Math.max(0,c.nitro-0.4*dt)}else c.nitro=Math.min(1,c.nitro+0.065*dt);
@@ -496,32 +476,15 @@ function buildPick(){
   cc.addEventListener('input',()=>{customCol=cc.value;try{localStorage.setItem('iskra-race-cc',customCol)}catch(e){}draw('carc',customCol,7);pick('c')});
 }
 
-const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'nitro',ShiftLeft:'nitro',ShiftRight:'nitro'};
 addEventListener('keydown',e=>{
-  const k=KM[e.code];
-  if(k&&state!=='menu'){K[k]=1;e.preventDefault()}
   if(e.code==='KeyM')toggleMute();
   if(e.code==='Enter'&&state==='menu'&&document.activeElement===document.body)startRace();
 });
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
-addEventListener('blur',()=>{for(const k in K)K[k]=0});
 function toggleMute(){muted=!muted;$('mute').textContent='Звук: '+(muted?'выкл':'вкл')}
 $('mute').addEventListener('click',toggleMute);
 $('go').addEventListener('click',startRace);
 $('again').addEventListener('click',startRace);
 $('tomenu').addEventListener('click',toMenu);
-for(const b of document.querySelectorAll('#touch button')){
-  const k=b.dataset.k,gas=k==='gas';let y0=0;
-  const on=e=>{e.preventDefault();TC[k]=1;y0=e.clientY;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
-  const off=()=>{TC[k]=0;b.classList.remove('on');if(gas){TC.nitro=0;b.classList.remove('nitro')}};
-  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
-  if(gas)b.addEventListener('pointermove',e=>{if(!TC.gas)return;const up=y0-e.clientY;
-    if(up>35&&!TC.nitro){TC.nitro=1;b.classList.add('nitro')}else if(up<20&&TC.nitro){TC.nitro=0;b.classList.remove('nitro')}});
-  b.addEventListener('contextmenu',e=>e.preventDefault());
-}
-const showTouch=()=>{$('touch').hidden=false;$('note').hidden=false};
-if(isTouch)showTouch();
-addEventListener('touchstart',showTouch,{once:true,passive:true});
 
 let last=0,resT=0;
 function loop(t){
