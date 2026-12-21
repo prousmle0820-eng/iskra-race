@@ -249,7 +249,7 @@ function rrect(x,y,w,h,r,ctx=g){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo
 function carBack(ctx,cx,by,w,c){
   const h=w*0.62,X=f=>cx+f*w,Y=f=>by-f*h;
   ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(cx,by,w*0.58,w*0.075,0,0,7);ctx.fill();
-  if(c.boost>0){for(const s of[-1,1]){ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.moveTo(X(s*0.3-0.04),Y(0.2));ctx.lineTo(X(s*0.3),by+w*(0.12+Math.random()*0.1));ctx.lineTo(X(s*0.3+0.04),Y(0.2));ctx.fill()}}
+  if(c.boost>0){for(const s of[-1,1]){ctx.fillStyle='#2f8cff';ctx.beginPath();ctx.moveTo(X(s*0.3-0.04),Y(0.2));ctx.lineTo(X(s*0.3),by+w*(0.12+Math.random()*0.1));ctx.lineTo(X(s*0.3+0.04),Y(0.2));ctx.fill()}}
   for(const s of[-1,1]){const tg=ctx.createLinearGradient(X(s*0.47),0,X(s*0.3),0);tg.addColorStop(0,'#0c0c0f');tg.addColorStop(1,'#2a2a30');ctx.fillStyle=tg;rrect(X(s>0?0.3:-0.48),Y(0.38),w*0.18,h*0.38,w*0.05,ctx);ctx.fill()}
   const bg=ctx.createLinearGradient(0,Y(0.7),0,Y(0.1));bg.addColorStop(0,shade(c.col,1.25));bg.addColorStop(0.45,c.col);bg.addColorStop(1,shade(c.col,0.62));
   ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(X(-0.45),Y(0.12));ctx.lineTo(X(-0.49),Y(0.46));ctx.quadraticCurveTo(X(-0.5),Y(0.66),X(-0.38),Y(0.69));
@@ -390,14 +390,14 @@ function carBox(c){
   for(const k of[-1,1])poly([W(k*0.52,0.7,-1.74),W(k*0.47,0.7,-1.74),W(k*0.47,0.96,-1.78),W(k*0.52,0.96,-1.78)],'#1a1b20');
   poly([W(-0.9,0.93,-1.9),W(0.9,0.93,-1.9),W(0.9,0.99,-1.9),W(-0.9,0.99,-1.9)],'#121317');
   poly([W(-0.9,0.99,-1.9),W(0.9,0.99,-1.9),W(0.88,1.0,-1.62),W(-0.88,1.0,-1.62)],'#25262c');
-  if(c.boost>0){for(const k of[-1,1]){const t=-2.5-Math.random()*0.9;poly([W(k*0.5-0.07,0.3,-1.93),W(k*0.5+0.07,0.3,-1.93),W(k*0.5,0.3,t)],'#ffb02e');poly([W(k*0.5-0.03,0.3,-1.94),W(k*0.5+0.03,0.3,-1.94),W(k*0.5,0.3,t*0.85-0.2)],'#fff3c2')}}
+  if(c.boost>0){for(const k of[-1,1]){const t=-2.5-Math.random()*0.9;poly([W(k*0.5-0.07,0.3,-1.93),W(k*0.5+0.07,0.3,-1.93),W(k*0.5,0.3,t)],'#2f8cff');poly([W(k*0.5-0.03,0.3,-1.94),W(k*0.5+0.03,0.3,-1.94),W(k*0.5,0.3,t*0.85-0.2)],'#d6f1ff')}}
 }
 
 function carTop(c,sx,sy,s){
   const w=1.7*s,l=3.4*s;
   g.save();g.translate(sx,sy);if(c.rot)g.rotate(c.rot*0.6);
   g.fillStyle='rgba(0,0,0,.28)';rrect(-w/2+0.3*s,-l/2+0.4*s,w,l,w*0.32);g.fill();
-  if(c.boost>0){g.fillStyle='#ffb02e';for(const k of[-1,1]){g.beginPath();g.moveTo(k*w*0.22-w*0.1,l/2);g.lineTo(k*w*0.22,l/2+s*(0.9+Math.random()*0.8));g.lineTo(k*w*0.22+w*0.1,l/2);g.fill()}}
+  if(c.boost>0){g.fillStyle='#2f8cff';for(const k of[-1,1]){g.beginPath();g.moveTo(k*w*0.22-w*0.1,l/2);g.lineTo(k*w*0.22,l/2+s*(0.9+Math.random()*0.8));g.lineTo(k*w*0.22+w*0.1,l/2);g.fill()}}
   g.fillStyle='#17171b';for(const x of[-1,1])for(const y of[-1,1])g.fillRect(x*w/2-0.17*s,y*l*0.29-0.36*s,0.34*s,0.72*s);
   g.fillStyle=c.col;rrect(-w/2,-l/2,w,l,w*0.35);g.fill();
   g.fillStyle='rgba(0,0,0,.14)';rrect(w*0.12,-l/2,w*0.38,l,w*0.3);g.fill();
