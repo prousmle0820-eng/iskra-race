@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Искра">
 <meta name="theme-color" content="#e8292e">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="Аркадная гонка с видом сверху или из кабины водителя: красная машинка Искра мчится по прямой трёхполосной трассе и обгоняет сорок машинок-соперников. Игрок держит кнопку газа, машинка сама держит средний ряд и таранит соперников, а через две секунды газа включается нитро и проезжает шесть километров до финишной арки, стартуя последним из сорока одной машины. Похоже на классические псевдо-3D гонки с капотом, рулём, зеркалом заднего вида и таблицей результатов.">
+<meta name="claude:search" content="Аркадная гонка с видом сзади-сверху, сверху или из кабины водителя: красная машинка Искра мчится по прямой трёхполосной трассе и обгоняет сорок машинок-соперников. Игрок держит кнопку газа, машинка сама держит средний ряд и таранит соперников, а через две секунды газа включается нитро и проезжает шесть километров до финишной арки, стартуя последним из сорока одной машины. Похоже на классические псевдо-3D гонки с капотом, рулём, зеркалом заднего вида и таблицей результатов.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -77,7 +77,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
     <div class="chip" id="time"><small>Время</small><b>0:00.0</b></div>
     <div class="chip" id="spd"><small>Скорость, нитро</small><b>0 км/ч</b><div id="nbar"><i></i></div></div>
     <button class="chip" id="mute" type="button">Звук: вкл</button>
-    <button class="chip" id="viewb" type="button">Вид: сверху</button>
+    <button class="chip" id="viewb" type="button">Вид: сзади</button>
   </div>
   <canvas id="map"></canvas>
   <div id="count"></div>
@@ -91,7 +91,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <h3>Выбери машинку</h3>
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
-        <p class="keys">Держи большую кнопку «Газ» — машинка поедет сама по середине и будет таранить соперников. Подержи газ 2 секунды — включится нитро и будет работать, пока держишь. На компьютере газ — <kbd>↑</kbd> или <kbd>Пробел</kbd>, <kbd>M</kbd> — звук. <kbd>V</kbd> или кнопка «Вид» — смотреть сверху или из кабины.</p>
+        <p class="keys">Держи большую кнопку «Газ» — машинка поедет сама по середине и будет таранить соперников. Подержи газ 2 секунды — включится нитро и будет работать, пока держишь. На компьютере газ — <kbd>↑</kbd> или <kbd>Пробел</kbd>, <kbd>M</kbd> — звук. <kbd>V</kbd> или кнопка «Вид» — смотреть сзади, сверху или из кабины.</p>
         <p id="best" hidden></p>
       </div>
     </div>
@@ -115,7 +115,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
 {
 const $=i=>document.getElementById(i);
 const game=$('game'),cv=$('c'),g=cv.getContext('2d'),mp=$('map'),mg=mp.getContext('2d');
-const RACE=6000,R=3,LN=[-2,0,2],L=4,DRAW=190,CAMH=1.05,TOP=70,START=140;
+const RACE=6000,R=3,LN=[-2,0,2],L=4,DRAW=190,TOP=70,START=140;
 
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const BOARDS=[['ИСКРА','#e8292e'],['ГАЗ В ПОЛ!','#2f6fe4'],['ТУРБО-ШИНЫ','#ff7a1a'],['НИТРО — ПРОБЕЛ','#22b8e6'],['ЛИМОНАД «ПУЗЫРЬ»','#38b24a'],['ДО ФИНИША БЛИЗКО','#ff5fa8']];
@@ -320,8 +320,38 @@ function sky(){
   ridge(MTN,'#79a8c9',0.13,4);ridge(HIL,'#64b157',0.045,9);
 }
 
-let view='top',TS=0;
-try{view=localStorage.getItem('iskra-race-view')||'top'}catch(e){}
+let view='chase',TS=0,CAMH=1.05;
+try{view=localStorage.getItem('iskra-race-view2')||'chase'}catch(e){}
+const VIEWS=['chase','top','cab'],VNAME={chase:'сзади',top:'сверху',cab:'из кабины'};
+function P3(x,y,z){const s=F/Math.max(0.3,z-cam.z);return[Wd/2+(x-cam.x)*s,HOR-(y-CAMH)*s]}
+function poly(pts,col){g.fillStyle=col;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill()}
+function shade(h,k){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`}
+function carBox(c){
+  if(c.z-1.9-cam.z<0.5)return;
+  const a=c.rot*0.6,ca=Math.cos(a),sa=Math.sin(a),W=(dx,y,dz)=>P3(c.x+dx*ca-dz*sa,y,c.z+dx*sa+dz*ca);
+  const box=(h0,h1,y0,y1,za,zb,t0,t1,top,side,rear)=>{
+    const B=[W(-h0,y0,za),W(h0,y0,za),W(h0,y0,zb),W(-h0,y0,zb)],T=[W(-h1,y1,t0),W(h1,y1,t0),W(h1,y1,t1),W(-h1,y1,t1)];
+    poly([B[3],B[2],T[2],T[3]],side);
+    const L=[B[0],B[3],T[3],T[0]],Rr=[B[1],B[2],T[2],T[1]];
+    if(cam.x<c.x){poly(Rr,side);poly(L,side)}else{poly(L,side);poly(Rr,side)}
+    poly([B[0],B[1],T[1],T[0]],rear);poly(T,top);
+  };
+  poly([W(-1.05,0,-2.1),W(1.05,0,-2.1),W(1.05,0,2.0),W(-1.05,0,2.0)],'rgba(0,0,0,.3)');
+  for(const k of[-1,1])poly([W(k*0.92,0,-1.7),W(k*0.6,0,-1.7),W(k*0.6,0.55,-1.7),W(k*0.92,0.55,-1.7)],'#17171b');
+  const col=c.col;
+  box(0.88,0.84,0.2,0.75,-1.8,1.8,-1.7,1.75,shade(col,1.12),shade(col,0.75),shade(col,0.9));
+  if(c.me){const st=light(col)?'#e8292e':'#fff';for(const k of[-1,1])poly([W(k*0.12,0.751,-1.7),W(k*0.24,0.751,-1.7),W(k*0.24,0.751,1.75),W(k*0.12,0.751,1.75)],st)}
+  for(const k of[-1,1])poly([W(k*0.8,0.5,-1.81),W(k*0.52,0.5,-1.81),W(k*0.52,0.64,-1.81),W(k*0.8,0.64,-1.81)],c.br?'#ff3b3b':'#b41e1e');
+  poly([W(-0.24,0.28,-1.81),W(0.24,0.28,-1.81),W(0.24,0.44,-1.81),W(-0.24,0.44,-1.81)],'#fff');
+  box(0.74,0.6,0.75,1.3,-1.05,0.95,-0.55,0.6,col,'#1e2a3c','#2a3a52');
+  if(c.me){const st=light(col)?'#e8292e':'#fff';for(const k of[-1,1])poly([W(k*0.12,1.301,-0.55),W(k*0.24,1.301,-0.55),W(k*0.24,1.301,0.6),W(k*0.12,1.301,0.6)],st)}
+  const rc=W(0,1.3,0.02),r0=W(0,1.3,-0.3),rr=Math.abs(W(0.3,1.3,0.02)[0]-rc[0]);
+  g.fillStyle='#fff';g.beginPath();g.ellipse(rc[0],rc[1],rr,Math.max(1,Math.abs(rc[1]-r0[1])),0,0,7);g.fill();
+  if(rr>7){g.fillStyle='#111';g.font=`800 ${Math.round(rr*0.95)}px Rubik,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(c.num,rc[0],rc[1]+1)}
+  box(1.0,1.0,0.95,1.05,-1.9,-1.55,-1.9,-1.55,'#2b2c33','#1b1c22','#24252b');
+  if(c.boost>0){g.fillStyle='#ffb02e';for(const k of[-1,1]){const t=-2.4-Math.random()*0.9;poly([W(k*0.3-0.12,0.32,-1.85),W(k*0.3+0.12,0.32,-1.85),W(k*0.3,0.32,t)],'#ffb02e')}}
+}
+
 function carTop(c,sx,sy,s){
   const w=1.7*s,l=3.4*s;
   g.save();g.translate(sx,sy);if(c.rot)g.rotate(c.rot*0.6);
@@ -379,7 +409,7 @@ function render(){
   if(view==='top'){renderTop();return}
   g.setTransform(dpr,0,0,dpr,0,0);
   const shake=(me.off&&me.sp>5?(Math.random()-0.5)*5:0)+(me.hit>0?(Math.random()-0.5)*14*me.hit:0);
-  HOR=Ht*0.44+shake;F=Math.max(Wd*0.55,Ht*0.65)*(1-0.1*Math.min(1,me.sp/94));
+  CAMH=view==='chase'?3.2:1.05;HOR=Ht*(view==='chase'?0.36:0.44)+shake;F=Math.max(Wd*0.55,Ht*0.65)*(1-0.1*Math.min(1,me.sp/94));
   sky();
   g.fillStyle='#5aa84e';g.fillRect(0,HOR,Wd,Ht-HOR);
   const zc=cam.z,first=Math.floor(zc/L),cx=Wd/2;
@@ -404,21 +434,22 @@ function render(){
   g.fillStyle='rgba(191,232,250,.55)';g.fillRect(0,HOR-1,Wd,4);
   const zmax=zc+DRAW*L,items=[];
   for(const o of objs)if(o.z>zc+1.2&&o.z<zmax)items.push(o);
-  for(const c of cars)if(c!==me&&c.z>zc+1.4&&c.z<zmax)items.push(c);
+  for(const c of cars)if((c!==me||view==='chase')&&c.z>zc+1.4&&c.z<zmax)items.push(c);
   items.sort((a,b)=>b.z-a.z);
   for(const o of items){
     const s=F/(o.z-zc),sx=cx+(o.x-cam.x)*s,sy=HOR+CAMH*s;
     if(o.t)drawObj(o,sx,sy,s);
     else{
-      if(o.rot){g.save();g.translate(sx,sy);g.rotate(o.rot*0.4);carBack(g,0,0,1.7*s,o);g.restore()}else carBack(g,sx,sy,1.7*s,o);
+      if(view==='chase')carBox(o);
+      else if(o.rot){g.save();g.translate(sx,sy);g.rotate(o.rot*0.4);carBack(g,0,0,1.7*s,o);g.restore()}else carBack(g,sx,sy,1.7*s,o);
+      const roofY=view==='chase'?P3(o.x,1.5,o.z)[1]:sy-1.7*s*0.7;
       if(o.hit>0&&s>3){const fs=Math.max(16,Math.min(64,s*0.9))*(1+0.4*o.hit);g.font=`${Math.round(fs)}px "Russo One",sans-serif`;g.textAlign='center';g.textBaseline='middle';
-        g.lineWidth=fs*0.18;g.strokeStyle='#111';g.fillStyle='#ffd23f';const ty=sy-1.7*s*0.95-fs*0.3;g.strokeText('БАМ!',sx,ty);g.fillText('БАМ!',sx,ty)}
-      if(s>14){const lbl=o.name;g.font='600 13px Rubik,sans-serif';const w=g.measureText(lbl).width+14,ty=sy-1.7*s*0.7-16;
+        g.lineWidth=fs*0.18;g.strokeStyle='#111';g.fillStyle='#ffd23f';const ty=roofY-s*0.4-fs*0.3;g.strokeText('БАМ!',sx,ty);g.fillText('БАМ!',sx,ty)}
+      if(s>14&&!o.me){const lbl=o.name;g.font='600 13px Rubik,sans-serif';const w=g.measureText(lbl).width+14,ty=roofY-16;
         g.fillStyle='rgba(18,18,24,.75)';rrect(sx-w/2,ty-10,w,20,10);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(lbl,sx,ty+1)}}
   }
   if(me.boost>0){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let k=0;k<14;k++){const a=Math.random()*Math.PI*2,r0=Math.min(Wd,Ht)*(0.35+Math.random()*0.2);g.beginPath();g.moveTo(cx+Math.cos(a)*r0,HOR+Math.sin(a)*r0*0.7);g.lineTo(cx+Math.cos(a)*r0*1.5,HOR+Math.sin(a)*r0*1.05);g.stroke()}}
-  cockpit();
-  if(Wd>=900&&state!=='menu')mirror();
+  if(view==='cab'){cockpit();if(Wd>=900&&state!=='menu')mirror()}
   drawMap();
 }
 
@@ -544,7 +575,7 @@ const GK=['ArrowUp','KeyW','Space'];
 addEventListener('keydown',e=>{
   if(GK.includes(e.code)&&state!=='menu'){gasKey=true;e.preventDefault()}
   if(e.code==='KeyM')toggleMute();
-  if(e.code==='KeyV')setView(view==='top'?'cab':'top');
+  if(e.code==='KeyV')nextView();
   if(e.code==='Enter'&&state==='menu'&&document.activeElement===document.body)startRace();
 });
 addEventListener('keyup',e=>{if(GK.includes(e.code))gasKey=false});
@@ -555,9 +586,10 @@ addEventListener('blur',()=>{gasKey=false;gasDown=false});
   b.addEventListener('contextmenu',e=>e.preventDefault());}
 function toggleMute(){muted=!muted;$('mute').textContent='Звук: '+(muted?'выкл':'вкл')}
 $('mute').addEventListener('click',toggleMute);
-const setView=v=>{view=v;$('viewb').textContent='Вид: '+(v==='top'?'сверху':'из кабины');try{localStorage.setItem('iskra-race-view',v)}catch(e){}};
+const setView=v=>{view=VIEWS.includes(v)?v:'chase';$('viewb').textContent='Вид: '+VNAME[view];try{localStorage.setItem('iskra-race-view2',view)}catch(e){}};
+const nextView=()=>setView(VIEWS[(VIEWS.indexOf(view)+1)%VIEWS.length]);
 setView(view);
-$('viewb').addEventListener('click',()=>setView(view==='top'?'cab':'top'));
+$('viewb').addEventListener('click',nextView);
 $('go').addEventListener('click',startRace);
 $('again').addEventListener('click',startRace);
 $('tomenu').addEventListener('click',toMenu);
@@ -575,7 +607,7 @@ function loop(t){
   gasT=held?gasT+dt:0;
   const gb=$('gas');gb.classList.toggle('on',held);gb.classList.toggle('nitro',held&&gasT>=2);
   step(dt/2);step(dt/2);
-  cam.x=me.x;cam.z=me.z+0.2;
+  cam.x=me.x;cam.z=view==='chase'?me.z-9:me.z+0.2;
   render();
   if(state!=='menu')updHud();
   if(state==='done'&&!$('result').hidden&&(resT+=dt)>0.5){resT=0;fillResult()}
