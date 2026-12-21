@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Искра">
 <meta name="theme-color" content="#e8292e">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="Аркадная гонка из кабины водителя: красная машинка Искра мчится по прямой трёхполосной трассе и обгоняет сорок машинок-соперников. Игрок перестраивается стрелками, кнопками или наклоном телефона как рулём, жмёт газ кнопкой, включает нитро и проезжает шесть километров до финишной арки, стартуя последним из сорока одной машины. Похоже на классические псевдо-3D гонки с капотом, рулём, зеркалом заднего вида и таблицей результатов.">
+<meta name="claude:search" content="Аркадная гонка из кабины водителя: красная машинка Искра мчится по прямой трёхполосной трассе и обгоняет сорок машинок-соперников. Машинка сама держит средний ряд и таранит соперников, игрок жмёт газ кнопкой, включает нитро и проезжает шесть километров до финишной арки, стартуя последним из сорока одной машины. Похоже на классические псевдо-3D гонки с капотом, рулём, зеркалом заднего вида и таблицей результатов.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -39,19 +39,14 @@ html,body{margin:0;height:100%;background:#5aa84e;overflow:hidden;overscroll-beh
 #touch .gas{width:88px;height:88px;background:rgba(232,41,46,.7)}
 #touch .nit{width:60px;height:60px;font-size:13px;background:rgba(62,198,255,.6)}
 #touch .col{flex-direction:column;align-items:center}
-#game.tilt #touch .arr,#game:not(.tilt) #touch .tl,#game.tilt #touch .nt{display:none}
-#game.tilt #touch .gas{width:120px;height:120px;font-size:24px}
-#game.tilt #touch .tl{width:90px;height:90px}
+#touch .gas{width:120px;height:120px;font-size:24px}
+#touch .stop{width:90px;height:90px}
 #touch .gas{position:relative;overflow:visible}
 #touch .gas::before{content:'↑ нитро';position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font:600 13px Rubik,sans-serif;color:#fff;background:rgba(62,198,255,.75);border-radius:10px;padding:3px 10px}
 #touch .gas.nitro{background:rgba(62,198,255,.9);color:#111;transform:translateY(-14px)}
 #touch .gas.nitro::before{content:'НИТРО!';background:#ffd23f;color:#111}
 @media(max-height:500px){.chip{padding:3px 9px;border-radius:10px}.chip small{font-size:11px}.chip b{font-size:16px}#pos b{font-size:22px}#nbar{width:70px;height:6px}#mute{min-height:36px;font-size:12px}}
-#tiltbox{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#262832;font-size:15px}
-#tiltbox p{margin:0 0 8px}
-#tiltbox label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-#tiltbox input{width:22px;height:22px;accent-color:#ffd23f}
-#tiltmsg{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:rgba(18,18,24,.85);padding:10px 16px;border-radius:12px;font-weight:600;pointer-events:none;text-align:center;max-width:90%}
+#note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#262832;font-size:15px}
 @media(max-height:500px){.top{padding:12px 20px 10px}.top h1{font-size:34px}.top h2{font-size:28px}.top p{font-size:15px}.body{padding:12px 18px 16px}#pick{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));margin-bottom:10px}.keys{display:none}.go{min-height:50px}.ov{place-items:start center}}
 .ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(12,13,18,.45);touch-action:pan-y}
 .panel{width:100%;max-width:580px;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px #0008}
@@ -94,10 +89,9 @@ tr.me td{background:#ffffff0d;font-weight:800}
   </div>
   <canvas id="map"></canvas>
   <div id="count"></div>
-  <div id="tiltmsg" hidden></div>
   <div id="touch" hidden>
-    <div><button data-k="left" class="arr" type="button" aria-label="Влево">◀</button><button data-k="right" class="arr" type="button" aria-label="Вправо">▶</button><button data-k="brake" class="tl" type="button">Стоп</button></div>
-    <div><button data-k="brake" class="nt" type="button">Стоп</button><button data-k="gas" class="gas" id="gas" type="button">Газ</button></div>
+    <div><button data-k="brake" class="stop" type="button">Стоп</button></div>
+    <div><button data-k="gas" class="gas" id="gas" type="button">Газ</button></div>
   </div>
 
   <section class="ov" id="menu">
@@ -108,11 +102,8 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <h3>Выбери машинку</h3>
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
-        <div id="tiltbox" hidden>
-          <p>Держи телефон как удобно — игра сама повернётся. Наклон влево и вправо, как рулём, поворачивает машинку. Большая кнопка справа — газ, потяни её пальцем вверх — включится нитро. Слева — тормоз.</p>
-          <label><input type="checkbox" id="inv"> Руль наоборот</label>
-        </div>
-        <p class="keys"><kbd>↑</kbd> газ <kbd>↓</kbd> тормоз <kbd>←</kbd><kbd>→</kbd> перестроиться <kbd>Пробел</kbd> нитро <kbd>M</kbd> звук.</p>
+        <p id="note" hidden>Машинка сама едет по среднему ряду. Держи «Газ» справа, потяни его пальцем вверх — включится нитро. Слева — «Стоп». Врезайся в соперников — они отлетают в стороны!</p>
+        <p class="keys"><kbd>↑</kbd> газ <kbd>↓</kbd> тормоз <kbd>Пробел</kbd> нитро <kbd>M</kbd> звук.</p>
         <p id="best" hidden></p>
       </div>
     </div>
@@ -178,33 +169,10 @@ function reset(demo){
 
 const K={},TC={};
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-let tiltOn=false,tiltRaw=0,tiltAsked=false,inv=false,lock=null,ROT=0,curRot=0;
-try{inv=localStorage.getItem('iskra-race-inv')==='1'}catch(e){}
-function onTilt(e){
-  if(e.beta==null||e.gamma==null)return;
-  if(!tiltOn){tiltOn=true;game.classList.add('tilt');$('tiltmsg').hidden=true}
-  const b=e.beta*Math.PI/180,gm=e.gamma*Math.PI/180,dx=Math.cos(b)*Math.sin(gm),dy=-Math.sin(b);
-  if(innerHeight>innerWidth&&Math.max(Math.abs(dx),Math.abs(dy))>0.45){
-    let r=ROT;
-    if(Math.abs(dx)>Math.abs(dy)+0.2)r=dx<0?90:-90;else if(Math.abs(dy)>Math.abs(dx)+0.2)r=0;
-    if(r!==ROT){ROT=r;resize()}
-  }
-  const th=(((screen.orientation&&screen.orientation.angle)??window.orientation??0)+curRot)*Math.PI/180;
-  tiltRaw=(dx*Math.cos(th)-dy*Math.sin(th))*(inv?-1:1);
-}
-function askTilt(){
-  if(tiltAsked||!isTouch||!('DeviceOrientationEvent' in window))return;
-  tiltAsked=true;
-  const go=()=>addEventListener('deviceorientation',onTilt);
-  const tip=t=>{const m=$('tiltmsg');m.textContent=t;m.hidden=false;setTimeout(()=>{m.hidden=true},4000)};
-  if(typeof DeviceOrientationEvent.requestPermission==='function'){
-    DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go();else tip('Наклон выключен — рули кнопками ◀ ▶. Чтобы включить, перезагрузи страницу и нажми «Разрешить».')}).catch(()=>tip('Наклон недоступен — рули кнопками ◀ ▶'));
-  }else go();
-}
-function tiltSteer(){const a=Math.abs(tiltRaw)-0.04;return a<=0?0:Math.sign(tiltRaw)*Math.min(1,a/0.3)}
+let lock=null;
 async function keepAwake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state!=='menu')keepAwake()});
-const keysInput=()=>({t:K.up||TC.gas?1:0,b:K.down||TC.brake?1:0,s:tiltOn&&!K.left&&!K.right?tiltSteer():(K.right||TC.right?1:0)-(K.left||TC.left?1:0),n:K.nitro||TC.nitro?1:0});
+const keysInput=()=>({t:K.up||TC.gas?1:0,b:K.down||TC.brake?1:0,s:0,n:K.nitro||TC.nitro?1:0});
 
 function nitroTick(c,use,dt){
   if(use&&c.nitro>0.02){c.boost=0.15;c.nitro=Math.max(0,c.nitro-0.4*dt)}else c.nitro=Math.min(1,c.nitro+0.065*dt);
@@ -243,9 +211,7 @@ function playerDrive(c,dt){
   if(!k.t&&!k.b)c.sp-=7*dt;
   if(c.sp>top)c.sp=Math.max(top,c.sp-(c.off?45:20)*dt);
   c.sp=Math.max(0,c.sp);c.br=k.b;
-  c.steer+=(k.s-c.steer)*Math.min(1,dt*8);
-  if(c.sp>0.5)c.x+=c.steer*(2.5+c.sp*0.055)*dt;
-  if(Math.abs(k.s)<0.15&&c.sp>0.5){const t=LN.reduce((m,l)=>Math.abs(l-c.x)<Math.abs(m-c.x)?l:m,0),v=(c.off?4.5:2.2)*dt;c.x+=Math.max(-v,Math.min(v,t-c.x))}
+  c.steer=0;c.x+=Math.max(-3*dt,Math.min(3*dt,-c.x));
   c.kx=0;c.spin=0;
   knock(c,dt);c.x=Math.max(-R-4,Math.min(R+4,c.x));
   c.z+=c.sp*dt;
@@ -264,7 +230,7 @@ function collide(){
     if(Math.abs(dz)>2.2){
       const f=dz>0?b:a,bk=dz>0?a:b;bk.z=f.z-3.4;
       const rel=bk.sp-f.sp;
-      if(rel>0){const v=(bk.sp+f.sp)/2;f.sp=v+3;bk.sp=Math.max(0,v-6);
+      if(rel>0){if(bk.me&&!me.ai){bk.sp*=0.94}else{const v=(bk.sp+f.sp)/2;f.sp=v+3;bk.sp=Math.max(0,v-6)}
         const hit=f.me&&!me.ai?bk:f,oth=hit===f?bk:f;
         if(rel>3&&hit.hit<=0){
           const d=Math.abs(hit.x-oth.x)>0.2?Math.sign(hit.x-oth.x):(Math.random()<0.5?-1:1);
@@ -345,10 +311,8 @@ function drawObj(o,sx,sy,s){
 
 let Wd=0,Ht=0,dpr=1,MS=180,F=600,HOR=300;const cam={x:0,z:0};
 function resize(){
-  const vw=innerWidth,vh=innerHeight,rot=vh>vw?ROT:0;curRot=rot;
-  game.style.width=(rot?vh:vw)+'px';game.style.height=(rot?vw:vh)+'px';
-  game.style.transform=rot===90?`translateX(${vw}px) rotate(90deg)`:rot===-90?`translateY(${vh}px) rotate(-90deg)`:'';
-  dpr=Math.min(2,devicePixelRatio||1);Wd=rot?vh:vw;Ht=rot?vw:vh;cv.width=Wd*dpr;cv.height=Ht*dpr;
+  Wd=innerWidth;Ht=innerHeight;game.style.width=Wd+'px';game.style.height=Ht+'px';
+  dpr=Math.min(2,devicePixelRatio||1);cv.width=Wd*dpr;cv.height=Ht*dpr;
   MS=Wd<600?120:180;mp.width=MS*dpr;mp.height=44*dpr;mp.style.width=MS+'px';mp.style.height='44px';
   game.style.setProperty('--mr',(MS+20)+'px');
 }
@@ -498,7 +462,7 @@ function engine(){
 }
 
 function startRace(){
-  askTilt();audio();keepAwake();$('menu').hidden=true;$('result').hidden=true;game.classList.remove('menu');
+  audio();keepAwake();$('menu').hidden=true;$('result').hidden=true;game.classList.remove('menu');
   reset(false);state='count';countT=3;lastC=4;
 }
 function toMenu(){state='menu';reset(true);$('result').hidden=true;$('menu').hidden=false;game.classList.add('menu');$('count').textContent='';showBest();$('go').focus()}
@@ -547,18 +511,16 @@ $('go').addEventListener('click',startRace);
 $('again').addEventListener('click',startRace);
 $('tomenu').addEventListener('click',toMenu);
 for(const b of document.querySelectorAll('#touch button')){
-  const k=b.dataset.k,gas=k==='gas';let y0=0,x0=0;
-  const on=e=>{e.preventDefault();TC[k]=1;y0=e.clientY;x0=e.clientX;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const k=b.dataset.k,gas=k==='gas';let y0=0;
+  const on=e=>{e.preventDefault();TC[k]=1;y0=e.clientY;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=()=>{TC[k]=0;b.classList.remove('on');if(gas){TC.nitro=0;b.classList.remove('nitro')}};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
-  if(gas)b.addEventListener('pointermove',e=>{if(!TC.gas)return;const up=curRot===90?e.clientX-x0:curRot===-90?x0-e.clientX:y0-e.clientY;
+  if(gas)b.addEventListener('pointermove',e=>{if(!TC.gas)return;const up=y0-e.clientY;
     if(up>35&&!TC.nitro){TC.nitro=1;b.classList.add('nitro')}else if(up<20&&TC.nitro){TC.nitro=0;b.classList.remove('nitro')}});
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-const showTouch=()=>{$('touch').hidden=false;$('tiltbox').hidden=false};
+const showTouch=()=>{$('touch').hidden=false;$('note').hidden=false};
 if(isTouch)showTouch();
-$('inv').checked=inv;
-$('inv').addEventListener('change',e=>{inv=e.target.checked;try{localStorage.setItem('iskra-race-inv',inv?'1':'0')}catch(_){}});
 addEventListener('touchstart',showTouch,{once:true,passive:true});
 
 let last=0,resT=0;
