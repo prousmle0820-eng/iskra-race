@@ -527,7 +527,7 @@ function carBox(c){
 
 function spines(x,cx,cy,u,flat=1){
   const star=(R1,R0,n,ph,c)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<n*2;i++){const a=ph+i*Math.PI/n,q=(i&1?R0:R1)*u;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q*flat)}x.closePath();x.fill()};
-  [[0.84,0.66,23,0,'#5d3820'],[0.68,0.52,19,0.1,'#74482a'],[0.52,0.37,15,0.2,'#8a5833'],[0.35,0.22,11,0.1,'#9d6a40'],[0.19,0.1,7,0,'#b07c4e']].forEach(q=>{star(q[0],q[1],q[2],q[3],'#ecd0a4');star(q[0]*0.93,q[1],q[2],q[3],q[4])});
+  [[0.84,0.66,23,0,'#9e1420'],[0.68,0.52,19,0.1,'#bd1c28'],[0.52,0.37,15,0.2,'#d92a32'],[0.35,0.22,11,0.1,'#ec4640'],[0.19,0.1,7,0,'#f86a55']].forEach(q=>{star(q[0],q[1],q[2],q[3],'#ffcf5a');star(q[0]*0.93,q[1],q[2],q[3],q[4])});
 }
 function scarf(x,cx,cy,u,wide){
   x.strokeStyle='#ffd23f';x.lineCap='round';x.lineWidth=0.17*u;
@@ -536,7 +536,7 @@ function scarf(x,cx,cy,u,wide){
 function hogBack(x,cx,cy,u){
   for(const d of[-1,1]){x.fillStyle='#6b4327';x.beginPath();x.arc(cx+d*0.5*u,cy-0.68*u,0.2*u,0,7);x.fill();x.fillStyle='#f0b9a0';x.beginPath();x.arc(cx+d*0.5*u,cy-0.68*u,0.11*u,0,7);x.fill()}
   spines(x,cx,cy,u);
-  x.strokeStyle='#d9573b';x.lineWidth=0.1*u;x.beginPath();x.ellipse(cx,cy-0.62*u,0.72*u,0.3*u,0,0.25,Math.PI-0.25);x.stroke();
+  x.strokeStyle='#17697a';x.lineWidth=0.1*u;x.beginPath();x.ellipse(cx,cy-0.62*u,0.72*u,0.3*u,0,0.25,Math.PI-0.25);x.stroke();
   scarf(x,cx,cy+0.55*u,u,0.95);
 }
 function runner(x,cx,by,u,kind,ph,mode,front){
@@ -562,7 +562,7 @@ function runner(x,cx,by,u,kind,ph,mode,front){
       E(0,1.14,0.17,0.16,'#f8e3c4');x.save();x.translate(0,-1.66);x.scale(0.84,0.84);
       for(const d of[-1,1]){E(d*0.42,0.6,0.16,0.16,skin);E(d*0.42,0.6,0.09,0.09,'#f0b9a0')}
       spines(x,0,0,0.82);E(0,-0.1,0.46,0.38,'#f8e3c4');
-      B(0,0.24,0.92,0.1,0.04,'#d9573b');for(const d of[-1,1]){E(d*0.21,0.3,0.18,0.14,'#d9573b');E(d*0.21,0.3,0.13,0.1,'#8fd8ef');
+      B(0,0.24,0.92,0.1,0.04,'#17697a');for(const d of[-1,1]){E(d*0.21,0.3,0.18,0.14,'#17697a');E(d*0.21,0.3,0.13,0.1,'#8fd8ef');
         E(d*0.18,-0.02,0.09,0.105,'#fff');E(d*0.18+0.02,-0.03,0.055,0.07,'#6a3f12');E(d*0.18+0.02,-0.03,0.03,0.045,'#1d120a');E(d*0.18+0.04,0,0.018,0.018,'#fff')}
       st([[-0.3,0.08],[-0.08,0.03]],0.045,'#5d3820');st([[0.08,0.1],[0.2,0.16],[0.31,0.11]],0.045,'#5d3820');
       E(0,-0.17,0.085,0.06,'#2b1a10');x.strokeStyle='#5a2d1a';x.lineWidth=0.038;x.beginPath();x.moveTo(-0.12,0.29);x.quadraticCurveTo(0.1,0.41,0.27,0.17);x.stroke();
