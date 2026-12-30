@@ -1,19 +1,20 @@
-import {support,near,padAt,LAND,SIZE,SEA} from './world.js';
+import {support,near,padAt,deckAt,deckWall,laneGuide,LAND,SX,SZ,SEA} from './world.js';
 
 export const G=9.81;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const DECKM=7;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 
-export const JET={vs:34,cruise:78,slow:46,max:150,ab:215,nMax:7,nMin:-2.5,alphaStall:0.29,ceiling:1100};
-export const CAR={max:62,nitro:88,turbo:104,wheel:2.7};
+export const JET={vs:34,cruise:78,slow:46,max:150,ab:215,nMax:7,nMin:-2.5,alphaStall:0.29,ceiling:1400};
+export const CAR={max:62,nitro:88,turbo:104,wheel:2.7,grip:19,hold:25};
 
 export class Vehicle{
-  constructor(x,z,yaw){this.events=[];this.acro=false;this.reset(x,z,yaw)}
+  constructor(x,z,yaw){this.events=[];this.acro=false;this.assist=true;this.kid=false;this.reset(x,z,yaw)}
   reset(x,z,yaw){
     Object.assign(this,{x,y:support(x,z,1),z,yaw,vx:0,vy:0,vz:0,pitch:0,roll:0,steer:0,mode:'car',phase:'',wing:0,want:0,wingV:0,ground:true,gas:0,nitro:false,gasT:0,turbo:0,
-      n:1,p:0,alpha:0,stall:0,thrust:0,air:0,slip:0,px:0,py:0,dead:0,edge:false,scan:0,climb:0});
+      n:1,p:0,alpha:0,stall:0,thrust:0,air:0,slip:0,px:0,py:0,dead:0,edge:false,scan:0,climb:0,yawV:0,drift:false,acc:0,lean:0,guide:null,gk:0,held:0});
     this.d=[Math.sin(yaw),0,Math.cos(yaw)];this.u=[0,1,0];
   }
   get speed(){return Math.hypot(this.vx,this.vy,this.vz)}
@@ -37,44 +38,56 @@ export class Vehicle{
 
   car(dt,q){
     const up=this.want===1,f=[Math.sin(this.yaw),Math.cos(this.yaw)],r=[-f[1],f[0]];
-    let vf=this.vx*f[0]+this.vz*f[1],vl=this.vx*r[0]+this.vz*r[1];
-    this.steer+=(clamp(q.x,-1,1)-this.steer)*Math.min(1,dt*(Math.abs(q.x)>0.05?6:9));
+    let vf=this.vx*f[0]+this.vz*f[1],vl=this.vx*r[0]+this.vz*r[1];const av=Math.abs(vf),tg=clamp(q.x,-1,1);
+    this.held=Math.abs(tg)>0.05?this.held+dt:0;
+    const more=Math.abs(tg)>Math.abs(this.steer)&&tg*this.steer>=0,rate=more?1/(0.13+av*0.0032):1/0.085;
+    this.steer+=clamp(tg-this.steer,-rate*dt,rate*dt);
     if(this.ground){
-      const gas=q.gas||up,top=this.turbo>0?CAR.turbo:this.nitro?CAR.nitro:CAR.max;
+      const gas=q.gas||up,hand=!!q.hand,top=(this.turbo>0?CAR.turbo:this.nitro?CAR.nitro:CAR.max)*(this.kid?0.55:1);
       let a=0;
-      if(gas&&!q.brake)a=(this.turbo>0?30:this.nitro?19:13)*Math.max(-0.5,1-(vf/top)**2);
-      else if(q.brake)a=vf>0.6?-24:-8*Math.max(0,1-(vf/-14)**2);
-      else a=-Math.sign(vf)*Math.min(Math.abs(vf)/dt,1.4+0.0022*vf*vf);
-      vf+=a*dt;
-      const drift=q.brake&&vf>14&&Math.abs(this.steer)>0.3,av=Math.abs(vf),lim=Math.min(av*Math.tan(0.6)/CAR.wheel,(drift?24:17)/Math.max(av,1));
-      this.yawV=-this.steer*lim*Math.sign(vf);
+      if(gas&&!q.brake)a=(this.turbo>0?30:this.nitro?19:14)*(this.kid?0.75:1)*Math.max(-0.5,1-(vf/top)**2)*(hand?0.55:1);
+      else if(q.brake)a=vf>0.6?-26:-9*Math.max(0,1-(vf/-15)**2);
+      else a=-Math.sign(vf)*Math.min(av/dt,1.4+0.0022*vf*vf);
+      if(hand&&!gas)a-=Math.sign(vf)*Math.min(av/dt,4);
+      vf+=a*dt;this.acc+=(a-this.acc)*Math.min(1,dt*7);
+      const s=this.steer*(0.62+0.38*Math.abs(this.steer)),sp0=Math.hypot(vf,vl),slide=hand&&sp0>5,lim=slide?Math.min(2.7,0.9+34/Math.max(sp0,8)):Math.min(av*Math.tan(0.62)/CAR.wheel,CAR.grip/Math.max(av,1)),beta=Math.atan2(vl,Math.max(av,1));
+      let yr=-s*lim*(vf<0&&!slide?-1:1);
+      if(this.drift&&!slide&&vf>4)yr-=beta*2.6*(1-Math.abs(this.steer)*0.6);
+      else if(this.assist&&!hand&&!q.brake&&Math.abs(tg)<0.05&&vf>5){
+        if(--this.gk<=0){this.gk=4;const g=laneGuide(this.x,this.z,this.yaw,vf,this.guide&&this.guide.e);this.guide=g?{e:g.e,yaw:g.yaw}:null}
+        if(this.guide){const e=wrap(this.guide.yaw-this.yaw);if(Math.abs(e)<0.6)yr+=clamp(e*3.4,-lim*0.8,lim*0.8)*Math.min(1,(vf-5)/8)}
+      }else{this.guide=null;this.gk=0}
+      this.yawV+=(yr-this.yawV)*Math.min(1,dt/(0.05+av*0.0011));
       this.yaw+=this.yawV*dt;
-      const c=Math.cos(this.yawV*dt),s=Math.sin(this.yawV*dt),tot=Math.hypot(vf,vl),nf=vf*c+vl*s,nl=vl*c-vf*s;
-      vf=nf;vl=nl*Math.exp(-dt*(drift?2.1:8));
-      const now=Math.hypot(vf,vl);if(now>0.5&&tot>now)vf+=Math.sign(vf)*(tot-now)*0.75;
+      const c=Math.cos(this.yawV*dt),n=Math.sin(this.yawV*dt),tot=Math.hypot(vf,vl),nf=vf*c+vl*n,nl=vl*c-vf*n;
+      vf=nf;const cap=(slide?8:this.drift?17:CAR.hold)*dt,want=Math.abs(nl)*Math.min(1,(slide?2.4:this.drift?5:11)*dt);
+      vl=nl-Math.sign(nl)*Math.min(cap,want);
+      const now=Math.hypot(vf,vl);if(now>0.5&&tot>now)vf+=Math.sign(vf)*(tot-now)*(slide?0.72:0.85);
+      this.drift=slide?Math.abs(vl)>1.5||this.drift:this.drift&&Math.abs(vl)>1.6;
       this.slip=vl;
       const F=[Math.sin(this.yaw),Math.cos(this.yaw)],R=[-F[1],F[0]];
       this.vx=F[0]*vf+R[0]*vl;this.vz=F[1]*vf+R[1]*vl;
       const pad=padAt(this.x,this.z);
-      if(pad&&vf>2&&(pad>0?1:-1)*(Math.abs(pad)===1?F[0]:F[1])>0.3){if(this.turbo<0.9)this.emit('boost');this.turbo=1.5}
-      this.roll+=(clamp(this.yawV*vf*0.0045,-0.09,0.09)-this.roll)*Math.min(1,dt*8);
+      if(pad&&vf>2&&F[0]*pad.dx+F[1]*pad.dz>0.3){if(this.turbo<0.9)this.emit('boost');this.turbo=1.5}
+      this.roll+=(clamp(this.yawV*vf*0.0042+vl*0.006,-0.1,0.1)-this.roll)*Math.min(1,dt*7);
+      this.lean+=(clamp(this.acc*0.0019,-0.05,0.032)-this.lean)*Math.min(1,dt*7);
     }else{
-      this.yaw-=this.steer*0.5*dt;this.slip=0;this.roll*=Math.exp(-dt*2);
+      this.yawV*=Math.exp(-dt*3);this.yaw+=(this.yawV-this.steer*0.7)*dt;this.slip=0;this.drift=false;this.guide=null;this.roll*=Math.exp(-dt*2.5);this.lean*=Math.exp(-dt*3);this.acc=0;
       const k=Math.exp(-dt*0.02);this.vx*=k;this.vz*=k;
     }
     const x0=this.x,z0=this.z,y0=this.y;
     this.x+=this.vx*dt;this.z+=this.vz*dt;
     let g=support(this.x,this.z,this.y);
-    if(this.ground&&g>y0+0.5&&g<y0+2.1){
+    if((this.ground&&g>y0+0.5&&g<y0+2.1&&deckAt(this.x,this.z,y0+0.7)<g-0.01)||(this.y<DECKM&&deckWall(this.x,this.z,this.y,this.yaw))){
       this.x=x0;this.z=z0;this.vx*=-0.35;this.vz*=-0.35;g=support(x0,z0,this.y);if(Math.hypot(this.vx,this.vz)>1.5)this.emit('crash',12);
     }
     this.vy-=G*1.25*dt;let y=this.y+this.vy*dt;
     if(y<=g){
-      const fall=-this.vy,slope=this.ground?(g-y0)/dt:0;
+      const fall=-this.vy,slope=this.ground?Math.min((g-y0)/dt,Math.hypot(this.vx,this.vz)*0.24):0;
       if(!this.ground&&fall>4)this.emit('touch',fall);
       if(g===SEA){this.emit('splash');this.dead=1;return}
       y=g;this.vy=slope>0.2?slope:0;this.ground=true;this.air=0;
-    }else if(y>g+0.06||this.vy>1){if(this.ground&&this.vy>3)this.emit('jump',this.vy);this.ground=false;this.air+=dt}
+    }else if(y>g+0.06||this.vy-(g-y0)/dt>2.2){if(this.ground&&this.vy>3)this.emit('jump',this.vy);this.ground=false;this.air+=dt}
     else y=g;
     this.y=y;
     const hs=Math.hypot(this.vx,this.vz),tp=hs>2?Math.atan2(this.vy,hs)*(this.ground?1:0.55):0;
@@ -96,10 +109,10 @@ export class Vehicle{
     if(this.phase==='land')return this.descend(dt,q);
     let sx=this.px,sy=this.py;
     let v=Math.max(4,this.speed);const d=this.d;
-    this.edge=this.x<LAND.x0-900||this.x>LAND.x1+900||this.z<LAND.z0-900||this.z>LAND.z1+900;
+    this.edge=this.x<LAND.x0||this.x>LAND.x1||this.z<LAND.z0||this.z>LAND.z1;
     const auto=this.edge||!this.acro,phi=this.bank(),gam=Math.asin(clamp(d[1],-1,1)),h=this.height;
     if(this.edge){
-      const want=Math.atan2(SIZE/2-this.x,SIZE/2-this.z),cur=Math.atan2(d[0],d[2]);sx=clamp(-wrap(want-cur)*1.6,-1,1);sy=Math.max(sy,0);
+      const want=Math.atan2(SX/2-this.x,SZ/2-this.z),cur=Math.atan2(d[0],d[2]);sx=clamp(-wrap(want-cur)*1.6,-1,1);sy=Math.max(sy,0);
     }
     const aero=(v/JET.vs)**2,avail=Math.min(JET.nMax,aero);
     let nc,roll;
@@ -189,7 +202,7 @@ export class Vehicle{
     const g=support(this.x,this.z,this.y+1.5);
     if(this.y<=g+0.02){if(g===SEA){this.boom('splash');return}this.y=g;this.d=[f[0],0,f[1]];this.touchdown(Math.max(0,-this.vy))}
   }
-  boom(t){if(this.dead)return;this.emit(t);this.dead=1}
+  boom(t){if(this.dead)return;this.emit(this.kid&&t==='explode'?'oops':t);this.dead=1}
 
   hit(){
     if(this.dead)return;
@@ -199,25 +212,22 @@ export class Vehicle{
       let best=null;
       near(cx,cz,R,b=>{
         const lo=jet?this.y-0.6:this.y+0.7,hi=this.y+1.6;if(hi<b.y0||lo>=b.y1)return;
-        const qx=clamp(cx,b.x0,b.x1),qz=clamp(cz,b.z0,b.z1);let nx=cx-qx,nz=cz-qz,l=Math.hypot(nx,nz),pen;
-        if(l>R)return;
-        if(l<1e-6){const m=[cx-b.x0,b.x1-cx,cz-b.z0,b.z1-cz],i=m.indexOf(Math.min(...m));nx=[-1,1,0,0][i];nz=[0,0,-1,1][i];pen=m[i]+R}
-        else{nx/=l;nz/=l;pen=R-l}
-        if(!best||pen>best.pen)best={nx,nz,pen};
+        if(!best||b.pen>best.pen)best={nx:b.nx,nz:b.nz,pen:b.pen};
       });
       if(!best)continue;
       this.x+=best.nx*(best.pen+0.01);this.z+=best.nz*(best.pen+0.01);
       const vn=this.vx*best.nx+this.vz*best.nz;if(vn>=0)continue;
       if(jet&&-vn>(this.acro?34:46)){this.boom('explode');return}
-      const e=jet?1.12:1.25;this.vx-=best.nx*vn*e;this.vz-=best.nz*vn*e;
+      const e=jet?1.12:1.12;this.vx-=best.nx*vn*e;this.vz-=best.nz*vn*e;
       if(jet){const v=Math.max(20,Math.hypot(this.vx,this.vy,this.vz));this.d=norm([this.vx,this.vy,this.vz]);const c=dot(this.u,this.d);this.u=norm([this.u[0]-this.d[0]*c,this.u[1]-this.d[1]*c,this.u[2]-this.d[2]*c]);this.vx=this.d[0]*v;this.vy=this.d[1]*v;this.vz=this.d[2]*v;this.yaw=Math.atan2(this.d[0],this.d[2])}
-      else this.yaw+=wrap(Math.atan2(this.vx,this.vz)-this.yaw)*(Math.hypot(this.vx,this.vz)>4&&this.vx*f[0]+this.vz*f[1]>0?0.25:0);
+      else{this.yaw+=wrap(Math.atan2(this.vx,this.vz)-this.yaw)*(Math.hypot(this.vx,this.vz)>3&&this.vx*f[0]+this.vz*f[1]>0?0.14:0);this.yawV*=0.6}
       if(-vn>3)this.emit('crash',-vn);
     }
   }
+  toss(vx,vy,vz){this.vx=vx;this.vy=vy;this.vz=vz;this.y+=0.3;this.ground=false;this.yawV=(Math.random()-0.5)*7;this.emit('tossed')}
   axes(){
     if(this.mode==='jet'){const c=Math.cos(this.alpha),s=Math.sin(this.alpha),d=this.d,u=this.u;return{f:[d[0]*c+u[0]*s,d[1]*c+u[1]*s,d[2]*c+u[2]*s],u:[u[0]*c-d[0]*s,u[1]*c-d[1]*s,u[2]*c-d[2]*s]}}
-    const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch),f=[sy*cp,sp,cy*cp],u0=[-sy*sp,cp,-cy*sp],r=cross(f,u0),cr=Math.cos(this.roll),sr=Math.sin(this.roll);
+    const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),P=this.pitch+this.lean,cp=Math.cos(P),sp=Math.sin(P),f=[sy*cp,sp,cy*cp],u0=[-sy*sp,cp,-cy*sp],r=cross(f,u0),cr=Math.cos(this.roll),sr=Math.sin(this.roll);
     return{f,u:[u0[0]*cr+r[0]*sr,u0[1]*cr+r[1]*sr,u0[2]*cr+r[2]*sr]};
   }
 }

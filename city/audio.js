@@ -75,4 +75,12 @@ export function engine(v,dt,on){
   eng.set(rpm,load,v.turbo>0||v.nitro&&gas?1:0,on&&car?0.2*(1-v.wing*0.7):0,t);
   jet.set(on&&(!car||v.wing>0.25),car?0.5*v.wing:v.thrust,v.speed,v.n,v.stall,t);
 }
-export function silence(){if(ac&&eng&&jet){const t=ac.currentTime;eng.set(800,0,0,0,t);jet.set(false,0,0,1,0,t)}}
+export function silence(){if(ac&&eng&&jet){const t=ac.currentTime;eng.set(800,0,0,0,t);jet.set(false,0,0,1,0,t);siren(0,0)}}
+
+export function chime(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.5,'sine',0.07),i*80))}
+export function tuba(){[98,82,110].forEach((f,i)=>setTimeout(()=>beep(f,0.45,'triangle',0.16),i*330))}
+let sir=null;
+export function siren(v,t){
+  if(!ac||(!sir&&v<=0))return;if(!sir){const o=ac.createOscillator(),q=ac.createGain();o.type='triangle';q.gain.value=0;o.connect(q).connect(ac.destination);o.start();sir={o,q}}
+  sir.o.frequency.setTargetAtTime(560+190*Math.sin(t*3.1),ac.currentTime,0.05);sir.q.gain.setTargetAtTime(snd.muted?0:v*0.045,ac.currentTime,0.15);
+}
