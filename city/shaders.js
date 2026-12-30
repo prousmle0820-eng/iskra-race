@@ -184,7 +184,11 @@ void main(){vec3 q=position;
 #endif
  gl_Position=projectionMatrix*viewMatrix*w;}`,
 fs:`varying vec3 vC,vW,vN;varying float vE,vX;uniform float uT;${COMMON}
-void main(){vec3 n=normalize(vN),c=vC;float e=max(vE,0.);
+void main(){
+#ifdef SEE
+ {float q=smoothstep(9.,17.,length(vW-cameraPosition));if(q<1.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=q*.92+.06)discard;}
+#endif
+ vec3 n=normalize(vN),c=vC;float e=max(vE,0.);
  if(e>5.){float g=vX;bool gr=e>6.5;float on=gr?g:1.-g;c=(gr?vec3(.05,1.,.45):vec3(1.,.06,.08))*(on*2.4+.03);}
  else if(e>4.){float b=.5+.5*sin(uT*(e>4.5?9.:7.));bool q=vC.b>vC.r;c=vC*(.35+2.6*(q?b:1.-b));}
  else if(e>0.)c=uD>.5?vC*min(e,1.15):vC*e;

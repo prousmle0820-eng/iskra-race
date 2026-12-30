@@ -43,7 +43,7 @@ export class Vehicle{
     const more=Math.abs(tg)>Math.abs(this.steer)&&tg*this.steer>=0,rate=more?1/(0.13+av*0.0032):1/0.085;
     this.steer+=clamp(tg-this.steer,-rate*dt,rate*dt);
     if(this.ground){
-      const gas=q.gas||up,hand=!!q.hand,top=(this.turbo>0?CAR.turbo:this.nitro?CAR.nitro:CAR.max)*(this.kid?0.55:1);
+      const gas=q.gas||up,hand=!!q.hand,top=(this.turbo>0?CAR.turbo:this.nitro?CAR.nitro:CAR.max)*(this.kid?0.42:1);
       let a=0;
       if(gas&&!q.brake)a=(this.turbo>0?30:this.nitro?19:14)*(this.kid?0.75:1)*Math.max(-0.5,1-(vf/top)**2)*(hand?0.55:1);
       else if(q.brake)a=vf>0.6?-26:-9*Math.max(0,1-(vf/-15)**2);

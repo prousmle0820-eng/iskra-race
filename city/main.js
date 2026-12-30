@@ -99,7 +99,7 @@ class Batch{
   end(){this.m.count=this.n;this.m.visible=this.n>0;const f=(a,k)=>{a.clearUpdateRanges();a.addUpdateRange(0,this.n*k);a.needsUpdate=true};f(this.m.instanceMatrix,16);f(this.x,1);if(this.m.instanceColor)f(this.m.instanceColor,3)}
 }
 const TC=COLORS.map(c=>new T.Color(c));
-const lamps=new Batch(M.lamp(),propM,2400),trees=new Batch(M.tree(),propM,6000),sigs=new Batch(M.signal(),propM,500,false,true),ramps=new Batch(M.ramp(RAMP.len,RAMP.h,1),propM,420),fans=new Batch(M.fan(),mat(S.prop,{defines:{HOP:1}}),700,true);
+const lamps=new Batch(M.lamp(),propM,2400),trees=new Batch(M.tree(),mat(S.prop,{side:T.DoubleSide,defines:{SEE:1}}),6000),sigs=new Batch(M.signal(),propM,500,false,true),ramps=new Batch(M.ramp(RAMP.len,RAMP.h,1),propM,420),fans=new Batch(M.fan(),mat(S.prop,{defines:{HOP:1}}),700,true);
 const pads=new Batch(new T.PlaneGeometry(2,W.PAD.len).rotateX(-Math.PI/2).rotateY(Math.PI).translate(0,0.03,W.PAD.len/2),mat(S.pad),420);
 const HI=[],LO=[];TYPES.forEach((t,i)=>{const f=t==='tow'?()=>BD.tow():BD[t]?h=>BD[t](h):h=>BD.car(t,h);HI.push(new Batch(BD.merge(f(true)),propM,i===7?4:90,true,true));LO.push(i===7?HI[7]:new Batch(BD.merge(f(false)),propM,300,true,true))});
 const pools=new Batch(new T.PlaneGeometry(5,18).rotateX(-Math.PI/2).rotateY(Math.PI).translate(0,0.05,3),mat(S.glowQ,{blending:T.AdditiveBlending,depthWrite:false,transparent:true}),420,false,true);
