@@ -69,6 +69,7 @@ html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;overscroll-beh
 #pick canvas{display:block;width:100%;height:auto;aspect-ratio:15/8}
 #pick input[type=color]{position:absolute;inset:auto 0 0 0;width:100%;height:100%;opacity:0;pointer-events:none}
 .go{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--y);color:#151515;font:24px 'Russo One',sans-serif;cursor:pointer}
+a.go{display:grid;place-items:center;text-decoration:none;text-align:center;padding:6px 12px}
 .go.alt{background:#30323e;color:#fff;font-size:18px;margin-top:10px;min-height:50px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .keys{margin:14px 0 0;font-size:14px;opacity:.8}
@@ -112,6 +113,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <h3>Выбери машинку или бегуна</h3>
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
+        <a class="go alt" href="city.html">Свободный город: езда и полёты без гонки</a>
         <p class="keys">Держи <kbd>Пробел</kbd> или большую кнопку «Газ» — машинка поедет. Кнопки ◀ ▶ слева переводят её на соседнюю полосу, а если держать — дальше. Соперников можно таранить. Голубые стрелки на дороге разгоняют, оранжевые трамплины подбрасывают: в прыжке можно перелететь через соперников. Кнопка «Взлёт» или <kbd>↑</kbd> превращает машинку в истребитель и поднимает в воздух, <kbd>↓</kbd> сажает обратно. В полёте кнопка «Залп» или <kbd>F</kbd> выпускает четыре ракеты, потом 2 секунды идёт перезарядка. Подержи газ 2 секунды — включится нитро и будет работать, пока держишь. На компьютере руль — <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> — звук. <kbd>V</kbd> или кнопка «Вид» — смотреть сзади, сверху или из кабины.</p>
         <p id="best" hidden></p>
       </div>
