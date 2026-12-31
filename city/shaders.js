@@ -40,7 +40,7 @@ void main(){
  vec3 dayC=mix(vec3(.36,.47,.17),vec3(.50,.47,.30),smoothstep(.42,.68,n1))*(.78+.3*n2+.16*n3);
  vec3 nightC=mix(vec3(.016,.026,.026),vec3(.030,.026,.036),n1)*(.7+.4*n2+.3*n3);
  bool inside=p.x>0.&&p.y>0.&&p.x<${f(SX)}&&p.y<${f(SZ)};
- if(inside){vec3 y=mix(vec3(.58,.52,.36),vec3(.32,.50,.16),smoothstep(.36,.52,vn(p*.055)));dayC=mix(dayC,y*(.85+.14*n2+.12*n3),.8);}
+ if(inside&&max(abs(p.x-${f(FIELD.x)}),abs(p.y-${f(FIELD.z)}))>195.){vec2 t=abs(fract(p*.25)-.5);float g=max(ln(.5-t.x,.012),ln(.5-t.y,.012))*exp(-dist*.02);dayC=vec3(.57,.545,.50)*(.86+.12*n1+.10*n2)*(1.-g*.18);nightC=vec3(.028,.028,.042)*(.8+.3*n1+.2*n2)*(1.-g*.2);}
  vec3 em=vec3(0.);
  vec2 fq=p-vec2(${f(FIELD.x)},${f(FIELD.z)});float fr=length(fq);
  if(fr<${f(FIELD.r+3)}){float row=fract(fq.x/3.2);float bush=smoothstep(.5,.28,abs(row-.5));vec2 c=vec2(floor(fq.x/3.2)*1.7+fq.x*1.6,fq.y*1.6);float puff=smoothstep(.62,.35,length(fract(c)-.5)*1.9)*step(.45,h21(floor(c)))*bush;puff=mix(.22*bush,puff,smoothstep(160.,50.,dist));

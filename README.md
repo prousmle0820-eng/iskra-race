@@ -1,7 +1,7 @@
 # Искра
 
-Браузерная игра: гонка (`index.html`) и свободный Ташкент (`city.html`).
+Браузерная игра: гонка (`index.html`) и свободный город (`city.html`).
 
-Карта города построена по данным [OpenStreetMap](https://www.openstreetmap.org/copyright), © участники OpenStreetMap, лицензия [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Производная база (`city/tashkent.json`, `city/tashkent.bin`) распространяется по той же лицензии. Пересборка: `node tools/map-build.mjs <папка с выгрузками> city`.
+Город 12 × 12 км придуман и строится кодом при загрузке: `city/metro.js` (сетка улиц, реки, мосты, парки, здания).
 
 3D: [three.js](https://threejs.org), лицензия MIT.

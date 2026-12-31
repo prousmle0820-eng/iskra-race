@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Искра: свободный Ташкент</title>
+<title>Искра: свободный город</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Свободная поездка по настоящей карте Ташкента: машина, самолёт, трамплины и весёлые друзья на дороге.">
+<meta name="description" content="Свободная поездка по огромному городу небоскрёбов: машина, самолёт, трамплины и весёлые друзья на дороге.">
 <meta name="theme-color" content="#0b0d1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,7 +34,6 @@ button.chip{pointer-events:auto;font:600 14px Rubik,sans-serif;color:#fff;border
 @media(max-width:860px){#talk{top:calc(var(--st) + 118px);max-width:calc(100vw - 28px);font-size:17px;padding:9px 15px}}
 #rest{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#ffe14a;color:#1b2233;font-size:17px}
 #shape{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}#shape button{min-height:46px;border:3px solid #fff2;border-radius:12px;background:#262a3d;color:#fff;font:17px 'Russo One',sans-serif;cursor:pointer}#shape button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--y)}
-.src{margin:12px 0 0;font-size:13px;opacity:.8}.src a{color:inherit}
 #pads button.r{position:absolute;padding:0;border-radius:50%;border:3px solid #fff8;color:#fff;font:14px/1.1 'Russo One',sans-serif;touch-action:none;cursor:pointer;width:82px;height:82px}
 #gas{right:var(--sr);bottom:var(--sb);width:92px!important;height:92px!important;font-size:20px!important;background:rgba(232,41,46,.8)}
 #gas.on{background:rgba(255,210,63,.9);color:#111}#gas.nitro{background:rgba(62,198,255,.95);color:#111;box-shadow:0 0 0 8px rgba(62,198,255,.35)}
@@ -101,7 +100,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2
   </div>
   <section class="ov" id="menu">
     <div class="panel">
-      <div class="top"><h1>Свободный Ташкент</h1><p>Настоящая карта города: почти тысяча километров улиц, каналы, парки и аэропорт. А ещё машина умеет летать!</p></div>
+      <div class="top"><h1>Свободный город</h1><p>Огромный город небоскрёбов: две реки, 24 моста, большой парк, колесо обозрения и аэропорт. А ещё машина умеет летать!</p></div>
       <div class="body">
         <p id="rest" hidden>Пора отдохнуть! Посмотри в окошко, попей водички, а потом поедем дальше.</p>
         <h2>Машина</h2>
@@ -111,7 +110,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2
         <div class="sw"><button id="kid" type="button"></button><button id="dayb" type="button"></button><button id="mode" type="button"></button><button id="inv" type="button"></button></div>
         <button class="go" id="go" type="button" disabled>Загружаю город…</button>
         <a class="go alt" href="index.html">Вернуться к гонке</a>
-        <p id="touch">Слева джойстик: руль, а в полёте крен, подъём и снижение. Справа «Газ» (подержи 2 секунды для нитро), «Тормоз» с задним ходом, «Взлёт» и «Залп». Нажми на мини-карту, чтобы открыть весь Ташкент и перенестись куда угодно.</p>
+        <p id="touch">Слева джойстик: руль, а в полёте крен, подъём и снижение. Справа «Газ» (подержи 2 секунды для нитро), «Тормоз» с задним ходом, «Взлёт» и «Залп». Нажми на мини-карту, чтобы открыть весь город и перенестись куда угодно.</p>
         <dl class="keys">
           <dt><kbd>Пробел</kbd></dt><dd>газ, подержи 2 секунды для нитро</dd>
           <dt><kbd>←</kbd> <kbd>→</kbd> <span class="k">или <kbd>A</kbd> <kbd>D</kbd></span></dt><dd>руль, в полёте крен и поворот</dd>
@@ -121,7 +120,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2
           <dt><kbd>F</kbd></dt><dd>салют или залп в полёте</dd>
           <dt><kbd>C</kbd> <kbd>V</kbd> <kbd>M</kbd> <kbd>R</kbd></dt><dd>карта, вид, звук, вернуться на дорогу</dd>
         </dl>
-        <p class="src">Карта: © участники <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, лицензия ODbL. Высоты части домов и достопримечательности условные.</p>
       </div>
     </div>
   </section>

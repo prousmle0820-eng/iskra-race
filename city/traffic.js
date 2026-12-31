@@ -21,7 +21,7 @@ export function junction(i){
 export const exitsOf=(e,d)=>{const i=d>0?e.b:e.a;if(i<0)return null;const j=junction(i);return j.app.find(a=>a.e===e&&a.d===d)};
 
 export class Traffic{
-  constructor(R=640,max=460){this.t=0;this.R=R;this.max=max;this.cars=[];this.loose=new Map();this.near=[];this.events=[];this.sig=new Map();this.slots=new Map();this.id=1;this.acc=1;this.scan=0;this.cop=null;this.want=0;this.towT=18;this.first=true;this.lq=new Map()}
+  constructor(R=640,max=660){this.t=0;this.R=R;this.max=max;this.cars=[];this.loose=new Map();this.near=[];this.events=[];this.sig=new Map();this.slots=new Map();this.id=1;this.acc=1;this.scan=0;this.cop=null;this.want=0;this.towT=18;this.first=true;this.lq=new Map()}
   reset(){this.cars.length=0;this.slots.clear();this.first=true;this.scan=0}
   green(j,ph){const s=this.sig.get(j);return s?s.ph===ph&&s.go:j.phases<2||ph===Math.floor(this.t/9+j.i)%j.phases}
 
@@ -39,9 +39,9 @@ export class Traffic{
   }
   populate(px,pz){
     const R=this.R,seen=new Set(),slots=this.slots;for(const s of slots.values())s.seen=false;let want=0;const ring=[];
-    eachSeg(px,pz,R,k=>{if(seen.has(k))return;seen.add(k);const e=segE[k],i=segI[k],gap=e.minor?170:e.cls===1?80:62;
+    eachSeg(px,pz,R,k=>{if(seen.has(k))return;seen.add(k);const e=segE[k],i=segI[k],gap=120;
       for(let q=Math.ceil(e.L[i-1]/gap-0.5);(q+0.5)*gap<e.L[i];q++){const s=(q+0.5)*gap;if(s<e.L[i-1])continue;const u=(s-e.L[i-1])/(e.L[i]-e.L[i-1]||1),dist=Math.hypot(e.x[i-1]+(e.x[i]-e.x[i-1])*u-px,e.z[i-1]+(e.z[i]-e.z[i-1])*u-pz);if(dist>R)continue;
-        for(const d of[1,-1])for(let l=0;l<lanes(e,d);l++){const h=hash(e.id,q,l*2+(d>0?1:0),17);if(h>0.8)continue;const t=(d>0?s:e.len-s)+(h-0.4)*gap*0.6;if(t<tBeg(e,d)+4||t>tEnd(e,d)-6)continue;want++;
+        for(const d of[1,-1])for(let l=0;l<lanes(e,d);l++){const h=hash(e.id,q,l*2+(d>0?1:0),17);if(h>0.66)continue;const t=(d>0?s:e.len-s)+(h-0.4)*gap*0.6;if(t<tBeg(e,d)+4||t>tEnd(e,d)-6)continue;want++;
           const id=(e.id*4096+q)*16+l*2+(d>0?1:0),had=slots.get(id);if(had){had.seen=true;if(dist>R*0.72)ring.push([e,d,l,t])}else{slots.set(id,{seen:true});if(this.first||dist>R*0.72)this.put(e,d,l,t,this.first?(h*1.25*31)%1:undefined)}}}});
     for(const[k,s]of slots)if(!s.seen)slots.delete(k);
     this.want=Math.min(this.max,want);this.first=false;
@@ -53,8 +53,10 @@ export class Traffic{
   }
   choose(c){
     const a=exitsOf(c.e,c.d);if(!a||!a.exits.length){c.nx=0;return}
-    let W=0;for(const q of a.exits)W+=q.w;let r=Math.random()*W,q=a.exits[0];for(const k of a.exits){r-=k.w;if(r<=0){q=k;break}}
-    const n=lanes(c.e,c.d),m=lanes(q.e,q.d);let l=q.ang<-0.6?m-1-(n-1-c.l):c.l+(m>n&&q.ang<=0.6?Math.floor(Math.random()*(m-n+1)):0);l=Math.max(0,Math.min(m-1,l));
+    const n=lanes(c.e,c.d),go=a.exits.some(q=>Math.abs(q.ang)<=0.6),lf=a.exits.some(q=>q.ang>0.6),rt=a.exits.some(q=>q.ang<-0.6);
+    let X=a.exits.filter(q=>Math.abs(q.ang)<=0.6||(q.ang<0?c.l===n-1||!go&&(c.l>=n/2||!lf):c.l===0||!go&&(c.l<n/2||!rt)));if(!X.length)X=a.exits;
+    let W=0;for(const q of X)W+=q.w;let r=Math.random()*W,q=X[0];for(const k of X){r-=k.w;if(r<=0){q=k;break}}
+    const m=lanes(q.e,q.d);let l=q.ang<-0.6?m-1-(n-1-c.l):c.l+(m>n&&q.ang<=0.6?Math.floor(Math.random()*(m-n+1)):0);l=Math.max(0,Math.min(m-1,l));
     c.nx={e:q.e,d:q.d,l,ang:q.ang,j:junction(c.d>0?c.e.b:c.e.a),ph:a.ph};
   }
   lights(){
