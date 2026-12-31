@@ -7,7 +7,7 @@ import * as A from './audio.js';
 import {landmarks,bridge,wheelRing} from './landmarks.js';
 import {Vehicle,CAR,JET} from './physics.js';
 import {Traffic,COLORS,TYPES,junction} from './traffic.js';
-import {Actors,WHO} from './actors.js';
+import {Actors,WHO,DED,SQUAD} from './actors.js';
 
 const {SX,SZ,ROADS,MAIN,RAMP,LANE,FIELD,LM,RUNWAY,hash,at,laneOff,lanes}=W;
 const $=i=>document.getElementById(i),DEV=location.hash==='#dev';
@@ -103,7 +103,7 @@ const pads=new Batch(new T.PlaneGeometry(2,W.PAD.len).rotateX(-Math.PI/2).rotate
 const HI=[],LO=[];TYPES.forEach((t,i)=>{const f=t==='tow'?()=>BD.tow():BD[t]?h=>BD[t](h):h=>BD.car(t,h);HI.push(new Batch(BD.merge(f(true)),propM,i===7?4:90,true,true));LO.push(i===7?HI[7]:new Batch(BD.merge(f(false)),propM,300,true,true))});
 const pools=new Batch(new T.PlaneGeometry(5,18).rotateX(-Math.PI/2).rotateY(Math.PI).translate(0,0.05,3),mat(S.glowQ,{blending:T.AdditiveBlending,depthWrite:false,transparent:true}),420,false,true);
 const blobs=new Batch(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat(S.blob,{depthWrite:false,transparent:true}),420,false,true);
-const cop=stat(BD.merge(BD.patrol()),propM);cop.visible=false;
+const cops=new Batch(BD.merge(BD.patrol()),propM,SQUAD,false,true);
 const HG=BD.harvester(),dedB=stat(HG.body,propM),dedH=stat(HG.head,propM),dedL=stat(HG.lids,propM);
 
 let cell='',lights=[];const pO={};
@@ -285,12 +285,12 @@ function drawTraffic(){
 const TAXI=new T.Color('#ffd21f');
 const setI=(o,m)=>{o.setMatrixAt(0,m);o.instanceMatrix.needsUpdate=true};
 function drawActors(dt){
-  const c=actors.cop;cop.visible=!!c&&c.fade>0;if(c){const s=Math.max(0.01,c.fade),g=W.support(c.x,c.z,c.y+0.5);setI(cop,B([Math.sin(c.yaw),0,Math.cos(c.yaw)],[0,1,0],[c.x,Math.max(c.y,g),c.z],s))}
-  const h=actors.ded,f=[Math.sin(h.yaw),0,Math.cos(h.yaw)],br=h.mode==='sleep'?Math.sin(clock*1.6)*0.10:Math.abs(Math.sin(h.spin*0.9))*0.16,far=Math.hypot(h.x-me.x,h.z-me.z)>1600;for(const o of[dedB,dedH,dedL])o.visible=!far;if(far)return;
-  setI(dedB,B(f,[0,1,0],[h.x,br,h.z],1));setI(dedH,B(f,[0,1,0],[h.x,br*0.5+(h.mode==='chase'?Math.abs(Math.sin(clock*5))*0.25:0),h.z],1));
-  const lt=1-h.lid;setI(dedL,B(f,[0,1,0],[h.x-f[0]*lt*2.2,br,h.z-f[2]*lt*2.2],1));
-  if(h.mode==='sleep'){if((zT-=dt)<0){zT=1.5;puff(h.x+f[0]*5,6.4,h.z+f[2]*5,RND()*0.3,1.4,RND()*0.3,2.4,0.4,1.5,day?[1,1,1]:[0.3,0.3,0.4],day?[0.9,0.95,1]:[0.1,0.1,0.15],0.7,0.4)}}
-  else if(h.v>2&&(zT-=dt)<0){zT=0.07;fluff(h.x+f[0]*6,0.8,h.z+f[2]*6,1)}
+  cops.begin();for(const c of actors.cops)if(c.fade>0)cops.putM(B([Math.sin(c.yaw),0,Math.cos(c.yaw)],[0,1,0],[c.x,Math.max(c.y,W.support(c.x,c.z,c.y+0.5)),c.z],c.fade));cops.end();
+  const h=actors.ded,f=[Math.sin(h.yaw),0,Math.cos(h.yaw)],br=h.mode==='sleep'?Math.sin(clock*1.6)*0.10:Math.abs(Math.sin(h.spin*0.9))*0.16,far=Math.hypot(h.x-me.x,h.z-me.z)>2600;for(const o of[dedB,dedH,dedL])o.visible=!far;if(far)return;
+  setI(dedB,B(f,[0,1,0],[h.x,br,h.z],DED));setI(dedH,B(f,[0,1,0],[h.x,br*0.5+(h.mode==='chase'?Math.abs(Math.sin(clock*5))*0.25:0),h.z],DED));
+  const lt=1-h.lid;setI(dedL,B(f,[0,1,0],[h.x-f[0]*lt*2.2*DED,br,h.z-f[2]*lt*2.2*DED],DED));
+  if(h.mode==='sleep'){if((zT-=dt)<0){zT=1.5;puff(h.x+f[0]*5*DED,6.4*DED,h.z+f[2]*5*DED,RND()*0.3,1.8,RND()*0.3,2.8,0.7,2.6,day?[1,1,1]:[0.3,0.3,0.4],day?[0.9,0.95,1]:[0.1,0.1,0.15],0.7,0.4)}}
+  else if(h.v>2&&(zT-=dt)<0){zT=0.07;fluff(h.x+f[0]*6*DED,1,h.z+f[2]*6*DED,2)}
   if(playing&&me.mode==='car'&&me.ground&&me.speed>5&&Math.hypot(me.x-FIELD.x,me.z-FIELD.z)<FIELD.r&&(fT-=dt)<0){fT=0.09;fluff(me.x,me.y+0.3,me.z,1)}
 }
 let zT=0,fT=0;
@@ -351,19 +351,19 @@ const mc=$('map'),mg=mc.getContext('2d'),bigC=$('big').querySelector('canvas'),b
 function arrow(g,x,y,r){g.save();g.translate(x,y);g.rotate(Math.PI-me.yaw);g.beginPath();g.moveTo(0,-r);g.lineTo(r*0.72,r*0.8);g.lineTo(0,r*0.4);g.lineTo(-r*0.72,r*0.8);g.closePath();g.fillStyle=COLS[pick][1];g.strokeStyle='#fff';g.lineWidth=r*0.5;g.stroke();g.strokeStyle='#1b2233';g.lineWidth=r*0.2;g.stroke();g.fill();g.restore()}
 function minimap(){const w=mc.width,span=me.mode==='jet'?1500:800;if(Math.hypot(me.x-tx-TS/2,me.z-tz-TS/2)>420){tx=me.x-TS/2;tz=me.z-TS/2;mapDraw(TILE.getContext('2d'),tx,tz,TS,TW,true)}const k=TW/TS;mg.fillStyle='#58bfe6';mg.fillRect(0,0,w,w);mg.imageSmoothingEnabled=true;mg.drawImage(TILE,(me.x-tx-span/2)*k,(me.z-tz-span/2)*k,span*k,span*k,0,0,w,w);
   const P=(x,z,c)=>{const a=(x-me.x)/span*w+w/2,b=(z-me.z)/span*w+w/2;if(a<0||b<0||a>w||b>w)return;mg.beginPath();mg.arc(a,b,w*0.035,0,7);mg.fillStyle=c;mg.fill();mg.lineWidth=w*0.012;mg.strokeStyle='#fff';mg.stroke()};
-  P(actors.ded.x,actors.ded.z,'#59b7e8');const t=traffic.cars.find(c=>c.type===7);if(t)P(t.x,t.z,'#ff8a1c');if(actors.cop)P(actors.cop.x,actors.cop.z,Math.floor(clock*2)&1?'#ff3040':'#2a7bff');arrow(mg,w/2,w/2,w*0.07)}
+  {const h=actors.ded,x=h.x-me.x,z=h.z-me.z,d=Math.hypot(x,z),k=d<1400?Math.min(1,span*0.44/Math.max(Math.abs(x),Math.abs(z),1)):1;P(me.x+x*k,me.z+z*k,'#59b7e8')}const t=traffic.cars.find(c=>c.type===7);if(t)P(t.x,t.z,'#ff8a1c');for(const c of actors.cops)P(c.x,c.z,Math.floor(clock*2+c.i*0.5)&1?'#ff3040':'#2a7bff');arrow(mg,w/2,w/2,w*0.07)}
 const BS=SX+640,BX=-320,BZ=-130;let BM=null;
 const PLACES=[...Object.values(LM).map(l=>({n:l.name,x:l.x,z:l.z})),{n:'Аэропорт',x:RUNWAY.x+RUNWAY.c*1300,z:RUNWAY.z+RUNWAY.s*1300,run:1},{n:'Большой парк',x:W.PARKC[0],z:W.PARKC[1]},{n:'Хлопковое поле',x:FIELD.x,z:FIELD.z,field:1}];
 function bigmap(){const w=bigC.width;if(!BM||BM.width!==w){BM=document.createElement('canvas');BM.width=BM.height=w;mapDraw(BM.getContext('2d'),BX,BZ,BS,w,false)}bg.drawImage(BM,0,0);const X=x=>(x-BX)/BS*w,Z=z=>(z-BZ)/BS*w,f=Math.max(Math.round(w*0.019),Math.round(w/(bigC.clientWidth||w)*10.5)),used=[];bg.font=`600 ${f}px Rubik,sans-serif`;bg.textBaseline='middle';
   for(const p of PLACES){const x=X(p.x),y=Z(p.z);bg.beginPath();bg.arc(x,y,f*0.42,0,7);bg.fillStyle='#ff4d6d';bg.fill();bg.lineWidth=f*0.16;bg.strokeStyle='#fff';bg.stroke();const tw=bg.measureText(p.n).width;let best=null;for(const[a,b]of[[f*0.7,0],[-f*0.7-tw,0],[-tw/2,f*1.05],[-tw/2,-f*1.05]]){const r=[x+a,y+b-f*0.6,x+a+tw,y+b+f*0.6];const o=used.filter(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]).length+(r[0]<2||r[2]>w-2?3:0);if(!best||o<best.o)best={o,r,a,b}}used.push(best.r,[x-f*0.4,y-f*0.4,x+f*0.4,y+f*0.4]);bg.textAlign='left';bg.lineWidth=f*0.32;bg.strokeStyle='#ffffff';bg.strokeText(p.n,x+best.a,y+best.b);bg.fillStyle='#1b2233';bg.fillText(p.n,x+best.a,y+best.b)}
   arrow(bg,X(me.x),Z(me.z),w*0.02)}
 function openMap(o){$('big').hidden=!o;if(o){const s=Math.floor(Math.min(innerWidth-28,innerHeight-120,860)),r=Math.min(2,devicePixelRatio||1);bigC.style.width=bigC.style.height=s+'px';bigC.width=bigC.height=s*r;bigmap();keys.clear()}}
-function jump(x,z){const p=PLACES.map(p=>({p,d:Math.hypot(p.x-x,p.z-z)})).sort((a,b)=>a.d-b.d)[0];if(p.d<420&&p.p.run)me.reset(RUNWAY.x+RUNWAY.c*80,RUNWAY.z+RUNWAY.s*80,RUNWAY.yaw);else if(p.d<420&&p.p.field){const q=W.respawn(FIELD.x-FIELD.r-30,FIELD.z);me.reset(q.x,q.z,q.yaw)}else{const q=p.d<420?W.respawn(p.p.x,p.p.z):W.respawn(x,z);me.reset(q.x,q.z,q.yaw)}me.events.length=0;deadT=0;snap=true;traffic.reset();actors.reset()}
+function jump(x,z){const p=PLACES.map(p=>({p,d:Math.hypot(p.x-x,p.z-z)})).sort((a,b)=>a.d-b.d)[0];if(Math.hypot(FIELD.x-x,FIELD.z-z)<FIELD.r){p.d=0;p.p=PLACES.find(q=>q.field)}if(p.d<420&&p.p.run)me.reset(RUNWAY.x+RUNWAY.c*80,RUNWAY.z+RUNWAY.s*80,RUNWAY.yaw);else if(p.d<420&&p.p.field){const h=actors.ded;me.reset(h.x+Math.sin(h.yaw)*95,h.z+Math.cos(h.yaw)*95,h.yaw+Math.PI)}else{const q=p.d<420?W.respawn(p.p.x,p.p.z):W.respawn(x,z);me.reset(q.x,q.z,q.yaw)}me.events.length=0;deadT=0;snap=true;traffic.reset();actors.reset()}
 bigC.addEventListener('pointerdown',e=>{const r=bigC.getBoundingClientRect();jump((e.clientX-r.left)/r.width*BS+BX,(e.clientY-r.top)/r.height*BS+BZ);openMap(false)});
 $('bigx').addEventListener('click',()=>openMap(false));mc.addEventListener('click',()=>openMap(true));mc.addEventListener('keydown',e=>{if(e.code==='Enter')openMap(true)});
 let seenP=new Map(),plT=0,rdN='';
 function places(){for(const p of Object.values(LM)){const d=Math.hypot(p.x-me.x,p.z-me.z);if(d<(p.id==='needle'||p.id==='tower'?260:190)&&clock-(seenP.get(p.id)??-1e9)>240&&talkT<=0){seenP.set(p.id,clock);speak('guide','Смотри, это '+p.name+'!');break}}
-  const r=me.y<9?W.roadAt(me.x,me.z,12,me.y):null,n=r?W.nameOf(r.e):me.mode==='jet'?'Над городом':'';if(n&&n!==rdN){rdN=n;$('st').lastElementChild.textContent=n}$('st').hidden=!rdN}
+  const r=me.y<9?W.roadAt(me.x,me.z,12,me.y):null,n=r?W.nameOf(r.e):me.mode==='jet'?'Над городом':Math.hypot(me.x-FIELD.x,me.z-FIELD.z)<FIELD.r?'Хлопковое поле':'';if(n&&n!==rdN){rdN=n;$('st').lastElementChild.textContent=n}$('st').hidden=!rdN}
 
 let txt={};const set=(id,k,v)=>{if(txt[id+k]===v)return;txt[id+k]=v;const e=$(id);if(k==='t')e.querySelector('b').textContent=v;else if(k==='h')e.hidden=v;else if(k==='T')e.firstChild.textContent=v;else if(k==='p')e.style.setProperty('--p',v);else e.classList.toggle(k,v)};
 function hud(){
@@ -387,7 +387,7 @@ const H1=1/120;let acc=0,last=0,slow=0,fr=0,demo=0;
 function tick(dt){
   clock+=dt;U.uT.value=traffic.t;
   if(playing&&$('big').hidden){
-    input();me.acro=acro&&!kid;me.kid=kid;acc+=dt;playT+=dt;if(kid)stuckT=inp.gas&&me.mode==='car'&&!me.dead&&me.speed<1.2?stuckT+dt:0;if(stuckT>2.2){stuckT=0;recover()}if((plT-=dt)<0){plT=0.5;places()}if(talkT>0&&(talkT-=dt)<=0)$('talk').hidden=true;A.siren(actors.cop&&actors.cop.mode==='chase'?Math.max(0,1-Math.hypot(actors.cop.x-me.x,actors.cop.z-me.z)/160):0,clock);if(playT>1200){playT=0;menu();speak('guide','Пора немного отдохнуть! Посмотри в окошко, а потом поедем дальше.');$('rest').hidden=false}
+    input();me.acro=acro&&!kid;me.kid=kid;acc+=dt;playT+=dt;if(kid)stuckT=inp.gas&&me.mode==='car'&&!me.dead&&me.speed<1.2?stuckT+dt:0;if(stuckT>2.2){stuckT=0;recover()}if((plT-=dt)<0){plT=0.5;places()}if(talkT>0&&(talkT-=dt)<=0)$('talk').hidden=true;A.siren(actors.squad&&actors.squad.mode==='chase'?Math.max(0,...actors.cops.map(c=>1-Math.hypot(c.x-me.x,c.z-me.z)/160)):0,clock);if(playT>1200){playT=0;menu();speak('guide','Пора немного отдохнуть! Посмотри в окошко, а потом поедем дальше.');$('rest').hidden=false}
     while(acc>=H1){acc-=H1;me.step(H1,inp);traffic.step(H1,me);actors.step(H1,me,traffic,kid);if(me.events.length||traffic.events.length||actors.events.length)events()}
     arms(dt);
     if(me.dead&&(deadT-=dt)<=0)recover();
@@ -424,7 +424,8 @@ $('go').addEventListener('click',go);$('menub').addEventListener('click',menu);$
 const nextView=()=>setView(VS[(VS.indexOf(view)+1)%3]);$('viewb').addEventListener('click',nextView);
 const GAME=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyX']);
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Meta'&&playing&&$('big').hidden){if(!e.repeat){metaT=performance.now();fire()}return}
+  if(e.ctrlKey||e.altKey||e.metaKey&&!(playing&&GAME.has(e.code)))return;
   if(e.code==='KeyM'&&!e.repeat)mute();
   if(!playing){if(e.code==='Enter'&&(document.activeElement===document.body))go();return}
   if(e.code==='Escape'){if($('big').hidden)menu();else openMap(false);return}
@@ -434,7 +435,8 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(e.code==='KeyE')toggleFly();else if(e.code==='KeyF')fire();else if(e.code==='KeyV')nextView();else if(e.code==='KeyR'){deadT=0;recover()}
 });
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();tch.gas=tch.brake=false;tch.x=tch.y=0});
+// macOS не присылает keyup клавиш, отпущенных при зажатом Command
+let metaT=0;addEventListener('keyup',e=>{keys.delete(e.code);if(e.key==='Meta'&&performance.now()-metaT>450)keys.clear()});addEventListener('blur',()=>{keys.clear();tch.gas=tch.brake=false;tch.x=tch.y=0});
 const hold=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();tch[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const v of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(v,()=>{tch[k]=false})};hold('gas','gas');hold('brk','brake');
 $('fly').addEventListener('pointerdown',e=>{e.preventDefault();toggleFly()});$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
 {const s=$('stick'),mv=e=>{const r=s.getBoundingClientRect(),w=r.width*0.36;let x=(e.clientX-r.left-r.width/2)/w,y=-(e.clientY-r.top-r.height/2)/w;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}const c=v=>Math.abs(v)<0.12?0:Math.sign(v)*((Math.abs(v)-0.12)/0.88)**1.25;tch.x=c(x);tch.y=c(y)};

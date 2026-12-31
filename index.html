@@ -102,7 +102,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
     <button id="str" type="button" aria-label="Полоса правее"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l13-9z"/></svg></button>
   </div>
   <button id="fly" type="button">Взлёт</button>
-  <button id="fire" type="button" hidden>Залп<small>F</small></button>
+  <button id="fire" type="button" hidden>Залп<small>F / ⌘</small></button>
   <button id="gas" type="button">Газ</button>
 
   <section class="ov" id="menu">
@@ -114,7 +114,7 @@ tr.me td{background:#ffffff0d;font-weight:800}
         <div id="pick"></div>
         <button class="go" id="go" type="button">Поехали!</button>
         <a class="go alt" href="city.html">Свободный город: езда и полёты без гонки</a>
-        <p class="keys">Держи <kbd>Пробел</kbd> или большую кнопку «Газ» — машинка поедет. Кнопки ◀ ▶ слева переводят её на соседнюю полосу, а если держать — дальше. Соперников можно таранить. Голубые стрелки на дороге разгоняют, оранжевые трамплины подбрасывают: в прыжке можно перелететь через соперников. Кнопка «Взлёт» или <kbd>↑</kbd> превращает машинку в истребитель и поднимает в воздух, <kbd>↓</kbd> сажает обратно. В полёте кнопка «Залп» или <kbd>F</kbd> выпускает четыре ракеты, потом 2 секунды идёт перезарядка. Подержи газ 2 секунды — включится нитро и будет работать, пока держишь. На компьютере руль — <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> — звук. <kbd>V</kbd> или кнопка «Вид» — смотреть сзади, сверху или из кабины.</p>
+        <p class="keys">Держи <kbd>Пробел</kbd> или большую кнопку «Газ» — машинка поедет. Кнопки ◀ ▶ слева переводят её на соседнюю полосу, а если держать — дальше. Соперников можно таранить. Голубые стрелки на дороге разгоняют, оранжевые трамплины подбрасывают: в прыжке можно перелететь через соперников. Кнопка «Взлёт» или <kbd>↑</kbd> превращает машинку в истребитель и поднимает в воздух, <kbd>↓</kbd> сажает обратно. В полёте кнопка «Залп», <kbd>F</kbd> или <kbd>⌘ Command</kbd> выпускает четыре ракеты, потом 2 секунды идёт перезарядка. Подержи газ 2 секунды — включится нитро и будет работать, пока держишь. На компьютере руль — <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> — звук. <kbd>V</kbd> или кнопка «Вид» — смотреть сзади, сверху или из кабины.</p>
         <p id="best" hidden></p>
       </div>
     </div>
@@ -1273,13 +1273,15 @@ addEventListener('keydown',e=>{
   if(GK.includes(e.code)&&state!=='menu'){gasKey=true;e.preventDefault()}
   if(e.code in FK&&state!=='menu'){if(!e.repeat)setFly(FK[e.code]);e.preventDefault()}
   if(TK[e.code]&&state!=='menu'){press(e.code,TK[e.code]);e.preventDefault()}
-  if(e.code==='KeyF'&&state!=='menu'&&!e.repeat)fire();
+  if((e.code==='KeyF'||e.key==='Meta')&&state!=='menu'&&!e.repeat){if(e.key==='Meta')metaT=performance.now();fire()}
   if(e.code==='KeyM')toggleMute();
   if(e.code==='KeyV')nextView();
   if(e.code==='Enter'&&state==='menu'&&document.activeElement===document.body)startRace();
 });
-addEventListener('keyup',e=>{if(GK.includes(e.code))gasKey=false;release(e.code)});
-addEventListener('blur',()=>{gasKey=false;gasDown=false;Object.keys(held).forEach(release)});
+// macOS не присылает keyup клавиш, отпущенных при зажатом Command
+let metaT=0;const letGo=()=>{gasKey=false;gasDown=false;Object.keys(held).forEach(release)};
+addEventListener('keyup',e=>{if(GK.includes(e.code))gasKey=false;release(e.code);if(e.key==='Meta'&&performance.now()-metaT>450)letGo()});
+addEventListener('blur',letGo);
 for(const[id,d]of[['stl',-1],['str',1]]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();press(id,d);try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>release(id));

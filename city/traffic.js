@@ -21,7 +21,7 @@ export function junction(i){
 export const exitsOf=(e,d)=>{const i=d>0?e.b:e.a;if(i<0)return null;const j=junction(i);return j.app.find(a=>a.e===e&&a.d===d)};
 
 export class Traffic{
-  constructor(R=640,max=660){this.t=0;this.R=R;this.max=max;this.cars=[];this.loose=new Map();this.near=[];this.events=[];this.sig=new Map();this.slots=new Map();this.id=1;this.acc=1;this.scan=0;this.cop=null;this.want=0;this.towT=18;this.first=true;this.lq=new Map()}
+  constructor(R=640,max=660){this.t=0;this.R=R;this.max=max;this.cars=[];this.loose=new Map();this.near=[];this.events=[];this.sig=new Map();this.slots=new Map();this.id=1;this.acc=1;this.scan=0;this.cops=[];this.want=0;this.towT=18;this.first=true;this.lq=new Map()}
   reset(){this.cars.length=0;this.slots.clear();this.first=true;this.scan=0}
   green(j,ph){const s=this.sig.get(j);return s?s.ph===ph&&s.go:j.phases<2||ph===Math.floor(this.t/9+j.i)%j.phases}
 
@@ -71,7 +71,7 @@ export class Traffic{
     for(const c of this.cars){if(c.turn){const n=c.nx;c.vt=tBeg(n.e,n.d)-(c.turn.len-c.turn.q);add(key(n.e,n.d,n.l),c)}else{c.vt=c.t;add(key(c.e,c.d,c.l),c)}}
     for(const q of lq.values())q.sort((a,b)=>a.vt-b.vt);
     this.lights();
-    const P=me.mode==='car'&&!me.dead?me:null,cop=this.cop;this.near.length=0;
+    const P=me.mode==='car'&&!me.dead?me:null,cops=this.cops;this.near.length=0;
     for(const c of this.cars){
       const q=c.turn?lq.get(key(c.nx.e,c.nx.d,c.nx.l)):lq.get(key(c.e,c.d,c.l)),i=q.indexOf(c),L=q[i+1];
       let v0=c.turn?(Math.abs(c.nx.ang)>0.6?8.5:13):c.v0,gap=1e3,lv=0;
@@ -89,7 +89,7 @@ export class Traffic{
         if(c.side&&al>-8&&al<Math.max(26,close*2+8))want=c.side;else if(ahead&&Math.abs(base)<2.3&&!c.turn){const n=lanes(c.e,c.d),free=l=>{if(l<0||l>=n)return false;const k=lq.get(key(c.e,c.d,l));if(k)for(const r of k)if(Math.abs(r.vt-c.vt)<r.half+c.half+7)return false;return true};const pr=base>0?-1:1;want=free(c.l+pr)?pr:free(c.l-pr)?-pr:c.e.minor&&base<0?1:0;if(!c.honk){c.honk=4;this.events.push({t:'honk',x:c.x,z:c.z})}}
         c.side=want;if(al>0&&al<70&&Math.abs(la)<2.35&&al-c.half-2.2<gap){gap=al-c.half-2.2;lv=Math.max(0,pv)}}else c.side=0}
       else c.side=0;
-      if(cop&&!c.side){const dx=cop.x-c.x,dz=cop.z-c.z,al=dx*c.fx+dz*c.fz;if(al<5&&al>-45&&Math.abs(-dx*c.fz+dz*c.fx)<3)c.side=c.l<lanes(c.e,c.d)-1?1:-1}
+      if(!c.side)for(const cop of cops){const dx=cop.x-c.x,dz=cop.z-c.z,al=dx*c.fx+dz*c.fz;if(al<5&&al>-45&&Math.abs(-dx*c.fz+dz*c.fx)<3){c.side=c.l<lanes(c.e,c.d)-1?1:-1;break}}
       if(c.honk)c.honk=Math.max(0,c.honk-dt);
       const eff=gap-2,vs=eff<=0?0:Math.sqrt(2*4.2*eff+lv*lv),target=Math.min(v0,vs);c.a=Math.max(-22,Math.min(4.6*(1-c.v/v0*0.4),(target-c.v)*8));
     }
@@ -108,7 +108,7 @@ export class Traffic{
       if(!dead){this.place(c);const dx=c.x-me.x,dz=c.z-me.z,d2=dx*dx+dz*dz;if(d2>R2)dead=true;else if(d2<3600)this.near.push(c)}
       if(dead){this.cars[i]=this.cars[this.cars.length-1];this.cars.pop()}}
     if(me.mode!=='jet'||me.y<3.5)this.collide(me);
-    if(this.cop&&!this.cop.gone)this.collide(this.cop,true);
+    for(const c of this.cops)if(c.fade>0.5)this.collide(c,true);
     for(const[k,c]of this.loose){
       c.life+=dt;if(c.life>7){this.loose.delete(k);continue}
       if(c.rest)continue;

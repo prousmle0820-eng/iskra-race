@@ -40,12 +40,12 @@ void main(){
  vec3 dayC=mix(vec3(.36,.47,.17),vec3(.50,.47,.30),smoothstep(.42,.68,n1))*(.78+.3*n2+.16*n3);
  vec3 nightC=mix(vec3(.016,.026,.026),vec3(.030,.026,.036),n1)*(.7+.4*n2+.3*n3);
  bool inside=p.x>0.&&p.y>0.&&p.x<${f(SX)}&&p.y<${f(SZ)};
- if(inside&&max(abs(p.x-${f(FIELD.x)}),abs(p.y-${f(FIELD.z)}))>195.){vec2 t=abs(fract(p*.25)-.5);float g=max(ln(.5-t.x,.012),ln(.5-t.y,.012))*exp(-dist*.02);dayC=vec3(.57,.545,.50)*(.86+.12*n1+.10*n2)*(1.-g*.18);nightC=vec3(.028,.028,.042)*(.8+.3*n1+.2*n2)*(1.-g*.2);}
+ if(inside&&max(abs(p.x-${f(FIELD.x)}),abs(p.y-${f(FIELD.z)}))>613.){vec2 t=abs(fract(p*.25)-.5);float g=max(ln(.5-t.x,.012),ln(.5-t.y,.012))*exp(-dist*.02);dayC=vec3(.57,.545,.50)*(.86+.12*n1+.10*n2)*(1.-g*.18);nightC=vec3(.028,.028,.042)*(.8+.3*n1+.2*n2)*(1.-g*.2);}
  vec3 em=vec3(0.);
  vec2 fq=p-vec2(${f(FIELD.x)},${f(FIELD.z)});float fr=length(fq);
  if(fr<${f(FIELD.r+3)}){float row=fract(fq.x/3.2);float bush=smoothstep(.5,.28,abs(row-.5));vec2 c=vec2(floor(fq.x/3.2)*1.7+fq.x*1.6,fq.y*1.6);float puff=smoothstep(.62,.35,length(fract(c)-.5)*1.9)*step(.45,h21(floor(c)))*bush;puff=mix(.22*bush,puff,smoothstep(160.,50.,dist));
   dayC=mix(mix(vec3(.42,.29,.17),vec3(.22,.42,.12),bush),vec3(.98,.97,.92),puff)*(.9+.15*n2);nightC=mix(mix(vec3(.03,.02,.02),vec3(.012,.04,.02),bush),vec3(.20,.20,.25),puff);
-  float edge=ln(fr-${f(FIELD.r)},.9);dayC=mix(dayC,vec3(1.,.72,.12),edge*step(.5,fract(atan(fq.y,fq.x)*26.)));}
+  float edge=ln(fr-${f(FIELD.r)},.9);dayC=mix(dayC,vec3(1.,.72,.12),edge*step(.5,fract(atan(fq.y,fq.x)*82.)));}
  ${RUNWAYS.map(r=>`{vec2 q=p-vec2(${f(r.x)},${f(r.z)});float rx=q.x*${f(r.c)}+q.y*${f(r.s)},rz=-q.x*${f(r.s)}+q.y*${f(r.c)},ax=abs(rx),az=abs(rz);
   if(ax<${f(r.hl+30)}&&az<${f(r.hw)}){vec3 a=mix(vec3(.030,.032,.042),vec3(.26,.27,.29),uD)*(.85+.3*n2);float m=ln(rz,.45)*step(fract(rx/60.),.5)*step(ax,${f(r.hl-110)})+ln(az-${f(r.hw-2.5)},.45)*step(ax,${f(r.hl)});
    if(ax>${f(r.hl-60)}&&ax<${f(r.hl-20)}&&az<${f(r.hw-4)})m+=step(.5,fract(az/3.6));if(ax>${f(r.hl-330)}&&ax<${f(r.hl-280)}&&az>5.&&az<12.)m+=1.;m=min(m,1.);dayC=mix(a,vec3(.95),m);nightC=a+vec3(.5,.53,.57)*m;}

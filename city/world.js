@@ -131,7 +131,7 @@ export const nameOf=e=>C.names[e.name];
 
 const LT={yaw:0,e:null};
 export function laneGuide(x,z,yaw,v,last){
-  let best=null;RC.each(x-1,z-1,x+1,z+1,k=>{segHit(k,x,z,LQ);if(LQ.d>LQ.e.hw)return;let a=Math.atan2(LQ.dx,LQ.dz)-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));let d=1;if(Math.abs(a)>Math.PI/2){d=-1;a=a>0?a-Math.PI:a+Math.PI}const q=Math.abs(a)*3+(LQ.e===last?-0.5:0)+(LQ.e.minor?0.3:0);if(Math.abs(a)<0.6&&(!best||q<best.q))best={q,e:LQ.e,d,s:LQ.s,lat:LQ.lat}});
+  let best=null;RC.each(x-1,z-1,x+1,z+1,k=>{segHit(k,x,z,LQ);if(LQ.d>LQ.e.hw)return;let a=Math.atan2(LQ.dx,LQ.dz)-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));let d=1;if(Math.abs(a)>Math.PI/2){d=-1;a=a>0?a-Math.PI:a+Math.PI}const q=Math.abs(a)*3+(LQ.e===last?-0.5:0)+(LQ.e.minor?0.3:0);if(Math.abs(a)<0.76&&(!best||q<best.q))best={q,e:LQ.e,d,s:LQ.s,lat:LQ.lat}});
   if(!best)return null;const{e,d,s,lat}=best;at(e,s+d*Math.min(26,2+v*0.28),0,o3);
   let c;if(e.ow){const i=Math.max(0,Math.min(e.f-1,Math.floor(lat/LANE+e.f/2)));c=(i+0.5-e.f/2)*LANE}else{const g=lat>=0?1:-1;c=g*(Math.min(e.f-1,Math.floor(Math.abs(lat)/LANE))+0.5)*LANE}
   const err=(c-lat)*d;LT.e=e;LT.yaw=Math.atan2(o3.dx*d,o3.dz*d)-Math.max(-0.13,Math.min(0.13,err*0.9/Math.max(9,v)));return LT;

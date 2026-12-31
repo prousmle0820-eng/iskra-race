@@ -8,7 +8,7 @@ const DECKM=7;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 
 export const JET={vs:34,cruise:78,slow:46,max:150,ab:215,nMax:7,nMin:-2.5,alphaStall:0.29,ceiling:1400};
-export const CAR={max:62,nitro:88,turbo:104,wheel:2.7,grip:19,hold:25};
+export const CAR={max:62,nitro:88,turbo:104,wheel:2.7,grip:21,bite:15,hold:44,spin:2.2};
 
 export class Vehicle{
   constructor(x,z,yaw){this.events=[];this.acro=false;this.assist=true;this.kid=false;this.reset(x,z,yaw)}
@@ -40,7 +40,7 @@ export class Vehicle{
     const up=this.want===1,f=[Math.sin(this.yaw),Math.cos(this.yaw)],r=[-f[1],f[0]];
     let vf=this.vx*f[0]+this.vz*f[1],vl=this.vx*r[0]+this.vz*r[1];const av=Math.abs(vf),tg=clamp(q.x,-1,1);
     this.held=Math.abs(tg)>0.05?this.held+dt:0;
-    const more=Math.abs(tg)>Math.abs(this.steer)&&tg*this.steer>=0,rate=more?1/(0.13+av*0.0032):1/0.085;
+    const more=Math.abs(tg)>Math.abs(this.steer)&&tg*this.steer>=0,rate=more?1/(0.10+av*0.0018):1/0.075;
     this.steer+=clamp(tg-this.steer,-rate*dt,rate*dt);
     if(this.ground){
       const gas=q.gas||up,hand=!!q.hand,top=(this.turbo>0?CAR.turbo:this.nitro?CAR.nitro:CAR.max)*(this.kid?0.42:1);
@@ -49,15 +49,17 @@ export class Vehicle{
       else if(q.brake)a=vf>0.6?-26:-9*Math.max(0,1-(vf/-15)**2);
       else a=-Math.sign(vf)*Math.min(av/dt,1.4+0.0022*vf*vf);
       if(hand&&!gas)a-=Math.sign(vf)*Math.min(av/dt,4);
+      const bend=this.assist&&!hand&&vf>0?clamp((this.held-0.12)/0.3,0,1)*clamp((Math.abs(this.steer)-0.55)/0.35,0,1):0,ease=this.kid?14:24;
+      if(bend>0&&vf>ease)a=Math.min(a,a+(-Math.min(this.kid?20:16,(vf-ease)*2.2)-a)*bend);
       vf+=a*dt;this.acc+=(a-this.acc)*Math.min(1,dt*7);
-      const s=this.steer*(0.62+0.38*Math.abs(this.steer)),sp0=Math.hypot(vf,vl),slide=hand&&sp0>5,lim=slide?Math.min(2.7,0.9+34/Math.max(sp0,8)):Math.min(av*Math.tan(0.62)/CAR.wheel,CAR.grip/Math.max(av,1)),beta=Math.atan2(vl,Math.max(av,1));
+      const s=this.steer*(0.62+0.38*Math.abs(this.steer)),sp0=Math.hypot(vf,vl),slide=hand&&sp0>5,lim=slide?Math.min(2.7,0.9+34/Math.max(sp0,8)):Math.min(av*Math.tan(0.62)/CAR.wheel,(CAR.grip+CAR.bite*clamp(this.held/0.35,0,1))/Math.max(av,1),CAR.spin),beta=Math.atan2(vl,Math.max(av,1));
       let yr=-s*lim*(vf<0&&!slide?-1:1);
       if(this.drift&&!slide&&vf>4)yr-=beta*2.6*(1-Math.abs(this.steer)*0.6);
       else if(this.assist&&!hand&&!q.brake&&Math.abs(tg)<0.05&&vf>5){
         if(--this.gk<=0){this.gk=4;const g=laneGuide(this.x,this.z,this.yaw,vf,this.guide&&this.guide.e);this.guide=g?{e:g.e,yaw:g.yaw}:null}
-        if(this.guide){const e=wrap(this.guide.yaw-this.yaw);if(Math.abs(e)<0.6)yr+=clamp(e*3.4,-lim*0.8,lim*0.8)*Math.min(1,(vf-5)/8)}
+        if(this.guide){const e=wrap(this.guide.yaw-this.yaw);if(Math.abs(e)<0.8)yr+=clamp(e*3.4,-lim*0.8,lim*0.8)*Math.min(1,(vf-5)/8)}
       }else{this.guide=null;this.gk=0}
-      this.yawV+=(yr-this.yawV)*Math.min(1,dt/(0.05+av*0.0011));
+      this.yawV+=(yr-this.yawV)*Math.min(1,dt/(0.04+av*0.0006));
       this.yaw+=this.yawV*dt;
       const c=Math.cos(this.yawV*dt),n=Math.sin(this.yawV*dt),tot=Math.hypot(vf,vl),nf=vf*c+vl*n,nl=vl*c-vf*n;
       vf=nf;const cap=(slide?8:this.drift?17:CAR.hold)*dt,want=Math.abs(nl)*Math.min(1,(slide?2.4:this.drift?5:11)*dt);

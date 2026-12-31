@@ -6,12 +6,12 @@ export const P=140,N=84,S=N*P,HW=13.5,EDGE=17;
 const T0=HW+1,FLOOR=3.05,isBridge=j=>j%7===3;
 export const RIVERS=[22,62];
 const river=i=>RIVERS.some(r=>i===r||i===r+1);
-const AREAS={park:[40,20,44,36,28],field:[72,12,75,15],stadium:[29,8,31,10]};
+const AREAS={park:[40,20,44,36,28],field:[69,9,78,18],stadium:[29,8,31,10]};
 const SPOTS={square:[45,44],tower:[33,31],needle:[43,60],wheel:[25,55],circus:[55,26]};
 const C=(i,j)=>[(i+0.5)*P,(j+0.5)*P],inA=(a,i,j)=>i>=a[0]&&i<a[2]&&j>=a[1]&&j<a[3];
 const lm=(id,name)=>{const[x,z]=C(...SPOTS[id]);return{id,name,x,z,a:0}};
 export const LM=[lm('square','Площадь Огней'),lm('tower','Звёздная башня'),lm('needle','Башня Облаков'),lm('wheel','Колесо обозрения'),lm('circus','Цирк'),{id:'stadium',name:'Стадион',x:30*P,z:9*P,a:0}];
-export const FIELD=[73.5*P,13.5*P,190],PARKC=[42*P,28*P];
+export const FIELD=[73.5*P,13.5*P,584],PARKC=[42*P,28*P];
 
 const cut=(a,line,k,v)=>{const[l0,l1,k0,k1]=v?[a[0],a[2],a[1],a[3]]:[a[1],a[3],a[0],a[2]];return line>l0&&line<l1&&k>=k0&&k<k1&&!(!v&&line===a[4])};
 const areas=Object.values(AREAS);
